@@ -2,73 +2,75 @@
 
 # ⚡ QuickGrab
 
-### **Tek Kısayolla 1000+ Siteden Video & Ses İndiren Modern Windows Masaüstü Uygulaması**
+### **A Modern Windows Desktop Video & Audio Downloader for 1000+ Sites — One Shortcut Away**
 
-Reklamlı indirme sitelerine, yavaş tarayıcı eklentilerine ve karmaşık terminal komutlarına veda edin.<br/>
-Linki kopyalayın, **`Ctrl + Alt + D`** yapın ve saniyeler içinde indirin.
+Say goodbye to ad-filled download websites, bloated browser extensions, and tedious CLI commands.<br/>
+Copy any link, press **`Ctrl + Alt + D`**, and grab it in seconds.
 
 <p>
+  <a href="https://github.com/HakanBabus/QuickGrab/releases/latest">
+    <img src="https://img.shields.io/github/v/release/HakanBabus/QuickGrab?style=for-the-badge&logo=github&label=Download&color=3B82F6" alt="Latest Release" />
+  </a>
   <a href="https://github.com/HakanBabus/QuickGrab/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/HakanBabus/QuickGrab/ci.yml?style=for-the-badge&label=CI" alt="CI" />
+    <img src="https://img.shields.io/github/actions/workflow/status/HakanBabus/QuickGrab/ci.yml?style=for-the-badge&label=CI" alt="CI Status" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
-  <img src="https://img.shields.io/badge/Motor-yt--dlp%20%2B%20FFmpeg-EF4444?style=for-the-badge&logo=ffmpeg&logoColor=white" alt="yt-dlp + FFmpeg" />
-  <img src="https://img.shields.io/badge/Lisans-MIT-22C55E?style=for-the-badge" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Engine-yt--dlp%20%2B%20FFmpeg-EF4444?style=for-the-badge&logo=ffmpeg&logoColor=white" alt="yt-dlp + FFmpeg" />
+  <img src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge" alt="MIT License" />
 </p>
 
-[✨ Özellikler](#-özellikler) •
-[🌐 Platformlar](#-desteklenen-platformlar) •
-[🚀 Hızlı Kurulum](#-hızlı-kurulum) •
-[⌨️ Kısayollar](#️-klavye-kısayolları) •
-[🧩 Mimari](#-mimari-ve-çalışma-akışı) •
-[❓ SSS](#-sıkça-sorulan-sorular)
+[⬇️ Download](https://github.com/HakanBabus/QuickGrab/releases/latest) •
+[✨ Features](#-features) •
+[🌐 Platforms](#-supported-platforms) •
+[🚀 Quick Start](#-quick-start) •
+[⌨️ Shortcuts](#️-keyboard-shortcuts) •
+[❓ FAQ](#-faq)
 
 </div>
 
 ---
 
-## ✨ Özellikler
+## ✨ Features
 
 <table>
   <tr>
     <td width="50%">
-      <h3>⚡ Anında Açılış & Akıcı Arayüz</h3>
-      Pencere arka planda önceden hazırlanır (pre-warm) ve tüm bileşenler çizildikten sonra yumuşak fade-in ile ekrana gelir — bekleme veya takılma hissi yok.
+      <h3>⚡ Instant & Flicker-Free Launch</h3>
+      Pre-warmed in the background and painted off-screen before revealing with a smooth fade-in — opens instantly with zero UI lag.
     </td>
     <td width="50%">
-      <h3>🎯 Global Kısayollar & Sistem Tepsisi</h3>
-      Hangi uygulamada olursanız olun <code>Ctrl + Alt + D</code> veya <code>Alt + Shift + D</code> ile pencereyi anında çağırın. Arka planda sessizce çalışır.
+      <h3>🎯 Global Hotkeys & System Tray</h3>
+      Summon QuickGrab from any app with <code>Ctrl + Alt + D</code> or <code>Alt + Shift + D</code>. Runs quietly in the Windows system tray.
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <h3>🎬 4K Video & 320k Ses Formatları</h3>
+      <h3>🎬 Up to 4K Video & 320k Audio</h3>
       <b>Video:</b> <code>MP4</code>, <code>MKV</code>, <code>WebM</code> (360p → 4K 2160p)<br/>
-      <b>Ses:</b> <code>MP3 (320 kbps)</code>, <code>M4A</code>, <code>WAV</code>
+      <b>Audio:</b> <code>MP3 (320 kbps)</code>, <code>M4A</code>, <code>WAV</code>
     </td>
     <td width="50%">
-      <h3>✂️ Kesit (Trim) & Altyazı & Playlist</h3>
-      <code>00:15 - 01:30</code> aralığı vererek videonun sadece istediğiniz kısmını indirin; gömülü altyazı ve oynatma listesi (playlist) desteği dahil.
+      <h3>✂️ Clip Trimming, Subtitles & Playlists</h3>
+      Download exact segments (e.g. <code>00:15 – 01:30</code>), embed subtitles automatically, and grab entire playlists in one click.
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <h3>📋 Toplu Kuyruk & İndirme Geçmişi</h3>
-      Onlarca linki tek seferde sıraya ekleyin, geçmişteki indirmeleri tek tıkla Windows Gezgini'nde gösterin veya yeniden indirin.
+      <h3>📋 Batch Queue & Download History</h3>
+      Paste dozens of links at once into the queue, track progress, and reveal downloaded files in Windows Explorer or re-download anytime.
     </td>
     <td width="50%">
-      <h3>🍪 Tarayıcı Çerezi & Otomatik Pano</h3>
-      Giriş gerektiren içerikler için Firefox, Edge, Chrome, Brave, Opera ve Vivaldi çerezlerini kullanın; dilerseniz kopyalanan linkleri otomatik yakalayın.
+      <h3>🔄 Built-in Self-Updater & Browser Cookies</h3>
+      One-click self-updating from GitHub Releases, optional auto-clipboard detection, and cookie support for Firefox, Edge, Chrome, Brave, Opera & Vivaldi.
     </td>
   </tr>
 </table>
 
 ---
 
-## 🌐 Desteklenen Platformlar
+## 🌐 Supported Platforms
 
-QuickGrab aşağıdaki **20+ popüler platformu** renkli rozetlerle doğrudan tanır ve `yt-dlp` motoru sayesinde **1000'den fazla** diğer web sitesini otomatik olarak destekler:
+QuickGrab natively recognizes **20+ popular platforms** with live color-coded badges, and supports **1000+ additional websites** out of the box via `yt-dlp`:
 
 <div align="center">
 
@@ -97,119 +99,98 @@ QuickGrab aşağıdaki **20+ popüler platformu** renkli rozetlerle doğrudan ta
 
 ---
 
-## 🚀 Hızlı Kurulum
+## 🚀 Quick Start
 
-### Gereksinimler
+1. Download **`QuickGrab.exe`** from the [**Latest Release**](https://github.com/HakanBabus/QuickGrab/releases/latest).
+2. Double-click **`QuickGrab.exe`** and press **`Ctrl + Alt + D`** from anywhere to download!
 
-- **İşletim Sistemi:** Windows 10 / 11
-- **Python:** 3.11 veya üzeri
-- **FFmpeg:** Video/ses birleştirme, kesit alma ve MP3 dönüşümü için önerilir:
-  ```powershell
-  winget install Gyan.FFmpeg
-  ```
+> **Optional (for 1080p/4K merging, clip trimming & MP3):** Install FFmpeg with `winget install Gyan.FFmpeg`.
 
-### Kurulum Adımları
+<details>
+<summary><b>🛠 Run from Source (Developers)</b></summary>
 
 ```powershell
-# 1. Depoyu klonlayın
 git clone https://github.com/HakanBabus/QuickGrab.git
 cd QuickGrab
-
-# 2. Sanal ortam oluşturun ve bağımlılıkları yükleyin
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-
-# 3. (Opsiyonel) Windows Başlangıç ve Başlat Menüsü kısayollarını ekleyin
-powershell -ExecutionPolicy Bypass -File .\Install-Startup.ps1
+.\.venv\Scripts\python.exe app.py
 ```
 
-> **Kısayolları kaldırmak için:** `powershell -ExecutionPolicy Bypass -File .\Install-Startup.ps1 -Uninstall`
+- **Add Windows Startup & Start Menu shortcuts:** `powershell -ExecutionPolicy Bypass -File .\Install-Startup.ps1` (use `-Uninstall` to remove)
+- **Run tests:** `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 
-### Çalıştırma
-
-| Mod | Nasıl Başlatılır? |
-| :--- | :--- |
-| **Sessiz / Günlük Kullanım** | `Start-QuickGrab.vbs` dosyasına çift tıklayın veya Başlat Menüsü'nden **QuickGrab**'ı açın. |
-| **Geliştirme / Terminal** | `.\.venv\Scripts\python.exe app.py` |
-| **Birim Testleri** | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` |
+</details>
 
 ---
 
-## ⌨️ Klavye Kısayolları
+## ⌨️ Keyboard Shortcuts
 
-| Kısayol | İşlev |
+| Shortcut | Action |
 | :--- | :--- |
-| `Ctrl + Alt + D` | QuickGrab penceresini her yerden aç / öne getir |
-| `Alt + Shift + D` | Alternatif global açma kısayolu |
-| `Enter` | Link alanında anında indirmeyi başlat |
-| `Esc` | Boştayken pencereyi yumuşak biçimde gizle |
+| `Ctrl + Alt + D` | Open / bring QuickGrab to front from anywhere |
+| `Alt + Shift + D` | Alternative global hotkey |
+| `Enter` | Start downloading immediately from the URL bar |
+| `Esc` | Smoothly hide the window when idle |
 
 ---
 
-## 🧩 Mimari ve Çalışma Akışı
-
-```mermaid
-flowchart LR
-    A["Global Kısayol / Tepsi / Pano"] --> B["app.py (Tek-Örnek Sunucu & Tepsi)"]
-    B --> C["ui.py (Önceden Hazırlanan CTk Arayüzü)"]
-    C --> D["downloader.py (yt-dlp + FFmpeg)"]
-    C --> E["config.py (Atomik Ayar & Geçmiş)"]
-    D --> F["İndirilen Medya + Windows Bildirimi"]
-```
-
-### Proje Yapısı
+## 📁 Project Structure
 
 ```text
 QuickGrab/
-├── app.py                     # Sistem tepsisi, global kısayollar, tek-örnek dinleyici, pre-warm
-├── ui.py                      # 3 sekmeli modern karanlık tema arayüz (İndir • Kuyruk • Ayarlar)
-├── downloader.py              # yt-dlp + FFmpeg indirme, kesit alma, önizleme ve güncelleme motoru
-├── updater.py                 # GitHub Releases / Git üzerinden otomatik kendini güncelleme sistemi
-├── config.py                  # Atomik ayar/geçmiş yönetimi ve 20+ platform algılama
-├── Start-QuickGrab.vbs        # Konsol penceresi olmadan Windows başlatıcısı
-├── Install-Startup.ps1        # Windows Başlangıç & Başlat Menüsü kısayol kurulum/kaldırma betiği
-├── requirements.txt           # Python bağımlılıkları
-├── tests/
-│   └── test_core.py           # Birim testleri
-├── .github/
-│   ├── workflows/ci.yml       # Windows üzerinde otomatik test & sözdizimi doğrulama CI
-│   └── ISSUE_TEMPLATE/        # Hata bildirimi ve özellik isteği şablonları
-├── CHANGELOG.md               # Sürüm geçmişi
-├── CONTRIBUTING.md            # Katkı rehberi
-└── LICENSE                    # MIT Lisansı
+├── app.py                     # System tray, global hotkeys, single-instance server, pre-warming
+├── ui.py                      # Modern dark-mode UI (Download • Queue & History • Settings)
+├── downloader.py              # yt-dlp + FFmpeg download, trimming, preview & update engine
+├── updater.py                 # Self-updater (GitHub Releases EXE swap / Git / ZIP archive)
+├── config.py                  # Atomic JSON settings/history & 20+ platform detection
+├── Start-QuickGrab.vbs        # Windowless Windows launcher
+├── Install-Startup.ps1        # Windows Startup & Start Menu shortcut installer/uninstaller
+├── requirements.txt           # Python dependencies
+├── tests/                     # Comprehensive unit & UI test suite (32 tests)
+│   ├── test_core.py
+│   ├── test_downloader.py
+│   ├── test_app_and_ui.py
+│   └── test_updater.py
+├── .github/workflows/
+│   ├── ci.yml                 # Automated Windows CI (Python 3.11–3.13)
+│   └── release.yml            # Automated QuickGrab.exe release builder
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── LICENSE
 ```
 
 ---
 
-## ❓ Sıkça Sorulan Sorular
+## ❓ FAQ
 
 <details>
-<summary><b>Instagram, X veya yaş kısıtlamalı YouTube videoları inmiyor, ne yapmalıyım?</b></summary>
+<summary><b>Instagram, X, or age-restricted YouTube videos fail to download</b></summary>
 
-Arayüzdeki **Tarayıcı Çerezi** menüsünden oturumunuzun açık olduğu tarayıcıyı (`Firefox`, `Edge`, `Chrome`, `Brave`, `Opera`, `Vivaldi`) seçin ve `↻` butonuna basın. QuickGrab mevcut oturumunuzu kullanarak içeriği indirecektir.
+Select the browser where you're signed in under **Tarayıcı Çerezi (Browser Cookies)** (`Firefox`, `Edge`, `Chrome`, `Brave`, `Opera`, or `Vivaldi`) and click the `↻` button. QuickGrab will authenticate using your existing session.
 
 </details>
 
 <details>
-<summary><b>"FFmpeg: Bulunamadı" uyarısı alıyorum</b></summary>
+<summary><b>I see an "FFmpeg Missing" badge</b></summary>
 
-PowerShell üzerinden `winget install Gyan.FFmpeg` komutunu çalıştırın. QuickGrab hem sistem `PATH` değişkenini hem de WinGet paket klasörünü otomatik olarak tarar.
+Run `winget install Gyan.FFmpeg` in PowerShell. QuickGrab automatically detects FFmpeg both in your system `PATH` and in WinGet's package directory.
 
 </details>
 
 <details>
-<summary><b>Bazı siteler artık çalışmıyor — yt-dlp nasıl güncellenir?</b></summary>
+<summary><b>How do I update QuickGrab or yt-dlp?</b></summary>
 
-Sistem tepsisi simgesine sağ tıklayıp **yt-dlp Güncelle** seçeneğine veya uygulama içindeki **Ayarlar & Destek → yt-dlp Güncelle** butonuna tıklamanız yeterlidir.
+QuickGrab automatically checks for new releases on startup. You can update anytime with one click from **Settings → Update App** (or right-click the tray icon → **QuickGrab Güncelle**). Source installs can also update `yt-dlp` directly via **yt-dlp Güncelle**.
 
 </details>
 
 ---
 
-## 🤝 Katkıda Bulunma
+## 🤝 Contributing
 
-Katkılarınızı memnuniyetle karşılıyoruz! Hata bildirimleri, özellik önerileri ve Pull Request'ler için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına göz atabilirsiniz.
+Contributions are welcome! Check out [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on setting up your dev environment and submitting pull requests.
 
-## 📄 Lisans
+## 📄 License
 
-Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
+Distributed under the [MIT License](LICENSE).

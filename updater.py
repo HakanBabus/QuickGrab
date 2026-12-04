@@ -205,12 +205,53 @@ def _apply_zip_bytes(zip_bytes: bytes, app_dir: Path) -> int:
     return updated_count
 
 
+def _apply_frozen_exe_update(app_dir: Path) -> tuple[bool, str, bool]:
+    """Download QuickGrab.exe from latest GitHub Release and schedule an in-place swap."""
+    release_api = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+    try:
+        rel = _github_get_json(release_api, timeout=10)
+        tag = str(rel.get("tag_name") or "").strip()
+        if tag and parse_version(tag) <= parse_version(APP_VERSION):
+            return True, f"QuickGrab zaten güncel (v{APP_VERSION}).", False
+
+        asset_url = None
+        for asset in rel.get("assets") or []:
+            if str(asset.get("name") or "").lower() == "quickgrab.exe":
+                asset_url = asset.get("browser_download_url")
+                break
+        if not asset_url:
+            return False, "Yeni sürümde QuickGrab.exe dosyası bulunamadı.", False
+
+        target_exe = Path(sys.executable).resolve()
+        new_exe = target_exe.with_name("QuickGrab.new.exe")
+        req = urllib.request.Request(asset_url, headers={"User-Agent": f"QuickGrab/{APP_VERSION}"})
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            new_exe.write_bytes(resp.read())
+
+        bat_path = app_dir / "_quickgrab_update.bat"
+        bat_script = (
+            "@echo off\r\n"
+            "timeout /t 2 /nobreak >nul\r\n"
+            f'move /y "{new_exe}" "{target_exe}" >nul\r\n'
+            f'start "" "{target_exe}"\r\n'
+            'del "%~f0"\r\n'
+        )
+        bat_path.write_text(bat_script, encoding="utf-8")
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+        subprocess.Popen(["cmd", "/c", str(bat_path)], cwd=str(app_dir), creationflags=flags, close_fds=True)
+        return True, f"QuickGrab v{tag.lstrip('vV')} indirildi! Yeniden başlatılıyor...", True
+    except Exception as exc:
+        return False, f"Güncelleme indirilemedi: {exc}", False
+
+
 def apply_update(app_dir: Path = APP_DIR) -> tuple[bool, str, bool]:
     """
-    Update QuickGrab via git fast-forward pull when inside a git checkout,
-    or via GitHub zip archive otherwise.
+    Update QuickGrab via release EXE swap (when frozen), git fast-forward pull
+    (when inside a git checkout), or GitHub zip archive otherwise.
     Returns (ok, message, needs_restart).
     """
+    if getattr(sys, "frozen", False):
+        return _apply_frozen_exe_update(app_dir)
     if (app_dir / ".git").exists() and shutil.which("git"):
         try:
             proc = subprocess.run(
@@ -246,6 +287,9 @@ def apply_update(app_dir: Path = APP_DIR) -> tuple[bool, str, bool]:
 
 def spawn_restarted_app(app_dir: Path = APP_DIR) -> None:
     """Launch a fresh QuickGrab process after the current instance releases its socket."""
+    if getattr(sys, "frozen", False):
+        # Frozen update already scheduled restart via _quickgrab_update.bat
+        return
     app_py = app_dir / "app.py"
     python_exe = sys.executable
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)

@@ -340,6 +340,8 @@ def download_video(
 
 
 def update_yt_dlp() -> tuple[bool, str]:
+    if getattr(sys, "frozen", False):
+        return False, "Standalone EXE sürümünde güncellemeler 'Uygulamayı Güncelle' üzerinden yapılır."
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp"],
