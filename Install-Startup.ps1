@@ -40,7 +40,11 @@ $WshShell = New-Object -ComObject WScript.Shell
 foreach ($LnkPath in $ShortcutTargets) {
     $Shortcut = $WshShell.CreateShortcut($LnkPath)
     $Shortcut.TargetPath = $PythonW
-    $Shortcut.Arguments = "`"$AppPy`""
+    if ($LnkPath -like "*Startup*") {
+        $Shortcut.Arguments = "`"$AppPy`" --minimized"
+    } else {
+        $Shortcut.Arguments = "`"$AppPy`""
+    }
     $Shortcut.WorkingDirectory = $AppDir
     $Shortcut.Description = "QuickGrab Video Indirici (Ctrl+Alt+D)"
     if (Test-Path $IconPath) {

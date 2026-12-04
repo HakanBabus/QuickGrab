@@ -15,13 +15,13 @@ import pyperclip
 import pystray
 from PIL import Image, ImageDraw
 
-from config import APP_DIR, APP_VERSION, ICON_PATH, detect_platform, load_config, save_config
+from config import APP_DIR, APP_VERSION, ICON_PATH, LOG_PATH, detect_platform, load_config, save_config
 from downloader import update_yt_dlp
 from ui import DownloaderWindow
 from updater import apply_update, check_for_updates, spawn_restarted_app
 
 _log_handler = RotatingFileHandler(
-    str(APP_DIR / "quickgrab.log"),
+    str(LOG_PATH),
     maxBytes=1_000_000,
     backupCount=2,
     encoding="utf-8",
@@ -182,8 +182,9 @@ def try_signal_existing_instance() -> socket.socket | None:
 
 
 class QuickGrabApp:
-    def __init__(self, instance_sock: socket.socket) -> None:
+    def __init__(self, instance_sock: socket.socket, start_minimized: bool = False) -> None:
         self.instance_sock = instance_sock
+        self.start_minimized = start_minimized
         self.config: dict[str, Any] = load_config()
         self.icon_image = ensure_icon_file()
         self.popup: DownloaderWindow | None = None
@@ -427,8 +428,11 @@ class QuickGrabApp:
         threading.Thread(target=self._startup_update_check, daemon=True).start()
 
         self.root.after(100, self._poll_ui_queue)
-        self.root.after(150, self._prewarm_popup)
-        self.notify(f"QuickGrab v{APP_VERSION} Hazır", "Ctrl+Alt+D veya Alt+Shift+D ile açabilirsiniz.")
+        if self.start_minimized:
+            self.root.after(150, self._prewarm_popup)
+            self.notify(f"QuickGrab v{APP_VERSION} Hazır", "Ctrl+Alt+D veya Alt+Shift+D ile açabilirsiniz.")
+        else:
+            self.root.after(50, lambda: self.open_popup(""))
         self.root.mainloop()
 
     def restart(self) -> None:
@@ -465,12 +469,13 @@ def _set_windows_app_id() -> None:
 
 def main() -> None:
     _set_windows_app_id()
+    start_minimized = any(arg in ("--minimized", "--background") for arg in sys.argv[1:])
     sock = try_signal_existing_instance()
     if sock is None:
         logging.info("Signaled existing instance to open.")
         sys.exit(0)
     try:
-        app = QuickGrabApp(sock)
+        app = QuickGrabApp(sock, start_minimized=start_minimized)
         app.run()
     except Exception:
         logging.exception("Fatal error in QuickGrabApp")

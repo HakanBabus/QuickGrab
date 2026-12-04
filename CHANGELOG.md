@@ -2,6 +2,14 @@
 
 Bu projedeki tüm önemli değişiklikler bu dosyada belgelenir.
 
+## [1.3.0] - 2026-12-04
+
+### İyileştirmeler & Hata Düzeltmeleri
+- **Gerçek Windows Kurulum Sihirbazı (`QuickGrab-Setup.exe`):** `--onefile` kaynaklı `Failed to load Python DLL` hatasını tamamen ortadan kaldıran `--onedir` + Inno Setup kurulum paketi eklendi (yönetici izni gerektirmez, Başlat Menüsü / Masaüstü / Windows Başlangıç seçenekleri ve tam kaldırıcı içerir).
+- **Temiz Veri Klasörü (`%LOCALAPPDATA%\QuickGrab`):** Kurulu sürümde `config.json`, `history.json`, `quickgrab.log` ve ikon dosyası artık İndirilenler klasörüne değil `%LOCALAPPDATA%\QuickGrab` içine kaydedilir.
+- **Doğrudan Pencere Açılışı:** Uygulamaya çift tıklandığında pencere artık doğrudan açılır; yalnızca Windows başlangıcında `--minimized` ile sessizce tepside başlar.
+- **Sessiz Kendini Güncelleme:** Kurulu sürüm yeni `QuickGrab-Setup.exe` paketini indirip `/SILENT` ile kendini güncelleyip yeniden başlatır.
+
 ## [1.2.1] - 2026-12-04
 
 ### İyileştirmeler

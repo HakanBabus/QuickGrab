@@ -101,8 +101,8 @@ QuickGrab natively recognizes **20+ popular platforms** with live color-coded ba
 
 ## 🚀 Quick Start
 
-1. Download **`QuickGrab.exe`** from the [**Latest Release**](https://github.com/HakanBabus/QuickGrab/releases/latest).
-2. Double-click **`QuickGrab.exe`** and press **`Ctrl + Alt + D`** from anywhere to download!
+1. Download and run **`QuickGrab-Setup.exe`** from the [**Latest Release**](https://github.com/HakanBabus/QuickGrab/releases/latest) (no Python or admin rights required).
+2. Launch **QuickGrab** from your Desktop or Start Menu — or press **`Ctrl + Alt + D`** from anywhere!
 
 > **Optional (for 1080p/4K merging, clip trimming & MP3):** Install FFmpeg with `winget install Gyan.FFmpeg`.
 

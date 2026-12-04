@@ -29,13 +29,20 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
-      - name: Build QuickGrab.exe
+      - name: Build QuickGrab (--onedir)
         run: |
           python -c "from app import ensure_icon_file; ensure_icon_file(force=True)"
-          pyinstaller --noconfirm --onefile --windowed --name QuickGrab --icon app_icon.ico --collect-all customtkinter --collect-all yt_dlp app.py
+          pyinstaller --noconfirm --onedir --windowed --name QuickGrab --icon app_icon.ico --collect-all customtkinter --collect-all yt_dlp app.py
 
-      - name: Upload QuickGrab.exe to Release
+      - name: Build QuickGrab-Setup.exe with Inno Setup
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc "/DAppVersion=$version" installer.iss
+
+      - name: Upload QuickGrab-Setup.exe to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/QuickGrab.exe
+          files: dist/QuickGrab-Setup.exe
           generate_release_notes: true

@@ -8,17 +8,23 @@ from typing import Any
 from urllib.parse import urlparse
 
 APP_NAME = "QuickGrab"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.3.0"
 GITHUB_REPO = "HakanBabus/QuickGrab"
 
-APP_DIR = (
-    Path(sys.executable).resolve().parent
-    if getattr(sys, "frozen", False)
-    else Path(__file__).resolve().parent
-)
-CONFIG_PATH = APP_DIR / "config.json"
-HISTORY_PATH = APP_DIR / "history.json"
-ICON_PATH = APP_DIR / "app_icon.ico"
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+APP_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else Path(__file__).resolve().parent
+
+if IS_FROZEN:
+    _local_app_data = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    DATA_DIR = _local_app_data / APP_NAME
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+else:
+    DATA_DIR = APP_DIR
+
+CONFIG_PATH = DATA_DIR / "config.json"
+HISTORY_PATH = DATA_DIR / "history.json"
+LOG_PATH = DATA_DIR / "quickgrab.log"
+ICON_PATH = (APP_DIR / "app_icon.ico") if (APP_DIR / "app_icon.ico").exists() else (DATA_DIR / "app_icon.ico")
 
 DEFAULT_DOWNLOAD_DIR = str(Path.home() / "Downloads" / "VideoDownloader")
 

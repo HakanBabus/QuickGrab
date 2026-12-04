@@ -206,7 +206,7 @@ def _apply_zip_bytes(zip_bytes: bytes, app_dir: Path) -> int:
 
 
 def _apply_frozen_exe_update(app_dir: Path) -> tuple[bool, str, bool]:
-    """Download QuickGrab.exe from latest GitHub Release and schedule an in-place swap."""
+    """Download QuickGrab-Setup.exe from latest GitHub Release and run silent upgrade."""
     release_api = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
     try:
         rel = _github_get_json(release_api, timeout=10)
@@ -216,30 +216,26 @@ def _apply_frozen_exe_update(app_dir: Path) -> tuple[bool, str, bool]:
 
         asset_url = None
         for asset in rel.get("assets") or []:
-            if str(asset.get("name") or "").lower() == "quickgrab.exe":
+            name = str(asset.get("name") or "").lower()
+            if name == "quickgrab-setup.exe":
                 asset_url = asset.get("browser_download_url")
                 break
         if not asset_url:
-            return False, "Yeni sürümde QuickGrab.exe dosyası bulunamadı.", False
+            return False, "Yeni sürümde QuickGrab-Setup.exe bulunamadı.", False
 
-        target_exe = Path(sys.executable).resolve()
-        new_exe = target_exe.with_name("QuickGrab.new.exe")
+        setup_path = Path(tempfile.gettempdir()) / "QuickGrab-Setup.exe"
         req = urllib.request.Request(asset_url, headers={"User-Agent": f"QuickGrab/{APP_VERSION}"})
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            new_exe.write_bytes(resp.read())
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            setup_path.write_bytes(resp.read())
 
-        bat_path = app_dir / "_quickgrab_update.bat"
-        bat_script = (
-            "@echo off\r\n"
-            "timeout /t 2 /nobreak >nul\r\n"
-            f'move /y "{new_exe}" "{target_exe}" >nul\r\n'
-            f'start "" "{target_exe}"\r\n'
-            'del "%~f0"\r\n'
+        flags = getattr(subprocess, "DETACHED_PROCESS", 0)
+        subprocess.Popen(
+            [str(setup_path), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+            cwd=str(setup_path.parent),
+            creationflags=flags,
+            close_fds=True,
         )
-        bat_path.write_text(bat_script, encoding="utf-8")
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
-        subprocess.Popen(["cmd", "/c", str(bat_path)], cwd=str(app_dir), creationflags=flags, close_fds=True)
-        return True, f"QuickGrab v{tag.lstrip('vV')} indirildi! Yeniden başlatılıyor...", True
+        return True, f"QuickGrab v{tag.lstrip('vV')} kuruluyor, uygulama yeniden başlatılacak...", True
     except Exception as exc:
         return False, f"Güncelleme indirilemedi: {exc}", False
 
