@@ -34,13 +34,15 @@ class TestAppIconCliAndSingleInstance(unittest.TestCase):
                 self.assertGreater(ico_path.stat().st_size, 1000)
 
     def test_parse_cli_args(self) -> None:
-        minimized, url = app._parse_cli_args(["--minimized", "https://youtu.be/dQw4w9WgXcQ"])
+        minimized, url, restarted = app._parse_cli_args(["--minimized", "https://youtu.be/dQw4w9WgXcQ"])
         self.assertTrue(minimized)
         self.assertEqual(url, "https://youtu.be/dQw4w9WgXcQ")
+        self.assertFalse(restarted)
 
-        minimized2, url2 = app._parse_cli_args(["not-a-url"])
+        minimized2, url2, restarted2 = app._parse_cli_args(["--restarted", "not-a-url"])
         self.assertFalse(minimized2)
         self.assertEqual(url2, "")
+        self.assertTrue(restarted2)
 
     def test_single_instance_socket_signaling(self) -> None:
         probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

@@ -231,13 +231,15 @@ class TestConfigHistoryAndQueueStorage(unittest.TestCase):
             self.assertEqual(reloaded[0].progress, 0.0)
             self.assertEqual(reloaded[1].status, TaskStatus.COMPLETED)
 
-    def test_installer_version_matches_app_version(self) -> None:
+    def test_installer_version_and_silent_relaunch(self) -> None:
         iss_path = Path(__file__).resolve().parent.parent / "installer.iss"
         content = iss_path.read_text(encoding="utf-8")
         match = re.search(r'#define\s+AppVersion\s+"([^"]+)"', content)
         self.assertIsNotNone(match)
         assert match is not None
         self.assertEqual(match.group(1), config.APP_VERSION)
+        self.assertIn("skipifnotsilent", content)
+        self.assertIn("--restarted", content)
 
 
 if __name__ == "__main__":

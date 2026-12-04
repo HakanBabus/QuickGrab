@@ -243,10 +243,12 @@ class QuickGrabApp:
         ipc_server: SingleInstanceServer,
         start_minimized: bool = False,
         initial_url: str = "",
+        restarted: bool = False,
     ) -> None:
         self.ipc_server = ipc_server
-        self.start_minimized = start_minimized
+        self.start_minimized = start_minimized and not restarted
         self.initial_url = initial_url
+        self.restarted = restarted
         self.config: dict[str, Any] = load_config()
         self.icon_image = ensure_icon_file()
         self.popup: DownloaderWindow | None = None
@@ -561,6 +563,8 @@ class QuickGrabApp:
             self.notify(f"QuickGrab v{APP_VERSION} Ready", "Press Ctrl+Alt+D or Alt+Shift+D anytime to open.")
         else:
             self.root.after(40, lambda: self.open_popup(self.initial_url))
+            if self.restarted:
+                self.notify("QuickGrab Updated", f"QuickGrab v{APP_VERSION} has been updated and restarted.")
         self.root.mainloop()
 
     def restart(self) -> None:
@@ -619,31 +623,40 @@ def _set_windows_app_id() -> None:
         pass
 
 
-def _parse_cli_args(argv: list[str]) -> tuple[bool, str]:
+def _parse_cli_args(argv: list[str]) -> tuple[bool, str, bool]:
     start_minimized = False
+    restarted = False
     initial_url = ""
     for arg in argv:
         if arg in ("--minimized", "--background"):
             start_minimized = True
+        elif arg == "--restarted":
+            restarted = True
         elif not arg.startswith("-"):
             candidate = normalize_url(arg)
             if is_valid_url(candidate):
                 initial_url = candidate
-    return start_minimized, initial_url
+    return start_minimized, initial_url, restarted
 
 
 def main() -> None:
     _install_global_exception_hooks()
     _set_windows_app_id()
-    start_minimized, initial_url = _parse_cli_args(sys.argv[1:])
+    start_minimized, initial_url, restarted = _parse_cli_args(sys.argv[1:])
 
     ipc = SingleInstanceServer(ipc_path=IPC_PATH, preferred_port=SINGLE_INSTANCE_PORT)
-    if not ipc.acquire(forward_url=initial_url):
+    wait_seconds = 5.0 if restarted else 0.0
+    if not ipc.acquire(forward_url=initial_url, wait_seconds=wait_seconds):
         _logger.info("Signaled existing instance to open (url=%r).", initial_url)
         sys.exit(0)
 
     try:
-        app = QuickGrabApp(ipc, start_minimized=start_minimized, initial_url=initial_url)
+        app = QuickGrabApp(
+            ipc,
+            start_minimized=start_minimized,
+            initial_url=initial_url,
+            restarted=restarted,
+        )
         app.run()
     except Exception:
         _logger.exception("Fatal error in QuickGrabApp")

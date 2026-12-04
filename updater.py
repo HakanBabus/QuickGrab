@@ -357,12 +357,12 @@ def _apply_frozen_exe_update(
 
         flags = getattr(subprocess, "DETACHED_PROCESS", 0)
         subprocess.Popen(
-            [str(setup_path), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+            [str(setup_path), "/SILENT", "/CLOSEAPPLICATIONS"],
             cwd=str(setup_path.parent),
             creationflags=flags,
             close_fds=True,
         )
-        return True, f"Installing QuickGrab v{clean_ver}... The app will restart automatically.", True
+        return True, f"Installing QuickGrab v{clean_ver}... QuickGrab will reopen automatically.", True
     except Exception as exc:
         return False, f"Failed to download update: {exc}", False
 
@@ -414,13 +414,13 @@ def apply_update(
 def spawn_restarted_app(app_dir: Path = APP_DIR) -> None:
     """Launch a fresh QuickGrab process after the current instance releases its lock."""
     if getattr(sys, "frozen", False):
-        # Inno Setup silent installer handles restarting the frozen app via /RESTARTAPPLICATIONS
+        # Inno Setup silent installer automatically relaunches QuickGrab.exe --restarted via [Run]
         return
     app_py = app_dir / "app.py"
     python_exe = sys.executable
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
     subprocess.Popen(
-        [python_exe, str(app_py)],
+        [python_exe, str(app_py), "--restarted"],
         cwd=str(app_dir),
         creationflags=flags,
         close_fds=True,

@@ -9,6 +9,7 @@ from pathlib import Path
 import secrets
 import socket
 import threading
+import time
 from typing import Callable
 
 from core.storage import read_json_safe, write_json_atomic
@@ -51,15 +52,19 @@ class SingleInstanceServer:
     def token(self) -> str:
         return self._token
 
-    def acquire(self, forward_url: str = "") -> bool:
+    def acquire(self, forward_url: str = "", wait_seconds: float = 0.0) -> bool:
         """
         Try to become the primary instance.
-        Returns True if acquired, False if another instance is already running
-        (after signaling it to open / handle forward_url).
+        When wait_seconds > 0 (e.g. immediately after an update restart), waits for the
+        previous instance to release its mutex before signaling.
+        Returns True if acquired, False if another instance is still running.
         """
-        if not self._acquire_mutex():
-            self.signal_running_instance(self.ipc_path, url=forward_url, fallback_port=self.preferred_port)
-            return False
+        deadline = time.monotonic() + max(0.0, wait_seconds)
+        while not self._acquire_mutex():
+            if time.monotonic() >= deadline:
+                self.signal_running_instance(self.ipc_path, url=forward_url, fallback_port=self.preferred_port)
+                return False
+            time.sleep(0.2)
 
         self._token = secrets.token_hex(16)
         self._socket = self._bind_socket()

@@ -2,6 +2,11 @@
 
 All notable changes to QuickGrab are documented in this file.
 
+## [2.0.1] - 2026-12-04
+
+### Improvements & Fixes
+- **Automatic Relaunch After Update:** Fixed silent installer self-updates so `QuickGrab.exe --restarted` automatically launches and opens its window as soon as installation finishes (both installed EXE and source installs), with a safe mutex handoff wait window.
+
 ## [2.0.0] - 2026-12-04
 
 ### Architecture & Foundation Overhaul

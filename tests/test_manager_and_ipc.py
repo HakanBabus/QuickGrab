@@ -151,6 +151,16 @@ class TestSingleInstanceIPC(unittest.TestCase):
                 self.assertFalse(secondary.acquire(forward_url="https://youtu.be/forwarded"))
                 self.assertTrue(got_msg.wait(timeout=2.0))
                 self.assertEqual(received, ["https://youtu.be/forwarded"])
+
+                # Restart handoff: new instance waits briefly for primary to release mutex
+                def release_soon() -> None:
+                    time.sleep(0.25)
+                    primary.close()
+
+                threading.Thread(target=release_soon, daemon=True).start()
+                restarted = SingleInstanceServer(ipc_path=ipc_path, mutex_name=mutex_name, preferred_port=0)
+                self.assertTrue(restarted.acquire(wait_seconds=2.0))
+                restarted.close()
             finally:
                 primary.close()
                 self.assertFalse(ipc_path.exists())

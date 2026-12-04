@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.0.1"
 #endif
 
 [Setup]
@@ -47,3 +47,4 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\QuickGrab.exe"; Description: "{cm:LaunchProgram,QuickGrab}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\QuickGrab.exe"; Parameters: "--restarted"; Flags: nowait skipifnotsilent
