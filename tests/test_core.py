@@ -239,6 +239,8 @@ class TestConfigHistoryAndQueueStorage(unittest.TestCase):
         assert match is not None
         self.assertEqual(match.group(1), config.APP_VERSION)
         self.assertIn("skipifnotsilent", content)
+        self.assertIn("shellexec", content)
+        self.assertIn("/RELAUNCH", content)
         self.assertIn("--restarted", content)
 
 

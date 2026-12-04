@@ -2,6 +2,12 @@
 
 All notable changes to QuickGrab are documented in this file.
 
+## [2.0.2] - 2026-12-04
+
+### Improvements & Fixes
+- **Clean Silent Install Exit (No Hanging Terminal):** Running `QuickGrab-Setup.exe /SILENT` or `/VERYSILENT` from a terminal, script, or automation agent now exits immediately after installation without keeping parent console/pipe handles open.
+- **Explicit Self-Update Relaunch (`/RELAUNCH`):** Self-updates pass `/SILENT /CLOSEAPPLICATIONS /RELAUNCH` and launch `QuickGrab.exe` via `shellexec`, while frozen GUI launches detach inherited stdio handles cleanly.
+
 ## [2.0.1] - 2026-12-04
 
 ### Improvements & Fixes

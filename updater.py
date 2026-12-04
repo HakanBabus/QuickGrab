@@ -357,7 +357,7 @@ def _apply_frozen_exe_update(
 
         flags = getattr(subprocess, "DETACHED_PROCESS", 0)
         subprocess.Popen(
-            [str(setup_path), "/SILENT", "/CLOSEAPPLICATIONS"],
+            [str(setup_path), "/SILENT", "/CLOSEAPPLICATIONS", "/RELAUNCH"],
             cwd=str(setup_path.parent),
             creationflags=flags,
             close_fds=True,

@@ -26,7 +26,7 @@ from core.validators import (
 )
 
 APP_NAME = "QuickGrab"
-APP_VERSION = "2.0.1"
+APP_VERSION = "2.0.2"
 GITHUB_REPO = "HakanBabus/QuickGrab"
 
 IS_FROZEN = bool(getattr(sys, "frozen", False))

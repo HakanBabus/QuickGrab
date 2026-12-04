@@ -106,6 +106,12 @@ QuickGrab natively recognizes **22+ popular platforms** with live color-coded ba
 1. Download and run **`QuickGrab-Setup.exe`** from the [**Latest Release**](https://github.com/HakanBabus/QuickGrab/releases/latest) (no Python or admin rights required).
 2. Launch **QuickGrab** from your Desktop or Start Menu — or press **`Ctrl + Alt + D`** from anywhere!
 
+> **Silent / Automated Install (PowerShell / CLI):**
+> ```powershell
+> .\QuickGrab-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+> ```
+> Exits immediately when installation finishes with zero hanging console handles. Pass `/RELAUNCH` if you also want QuickGrab to launch automatically afterward.
+
 > **Recommended (for 1080p/4K merging, clip trimming & MP3 extraction):** Install FFmpeg with `winget install Gyan.FFmpeg`. QuickGrab automatically discovers FFmpeg from `PATH`, WinGet, Scoop, Chocolatey, or a bundled folder.
 
 <details>

@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "2.0.1"
+  #define AppVersion "2.0.2"
 #endif
 
 [Setup]
@@ -46,5 +46,21 @@ Name: "{autodesktop}\QuickGrab"; Filename: "{app}\QuickGrab.exe"; IconFilename: 
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "QuickGrab"; ValueData: """{app}\QuickGrab.exe"" --minimized"; Flags: uninsdeletevalue; Tasks: startup
 
 [Run]
-Filename: "{app}\QuickGrab.exe"; Description: "{cm:LaunchProgram,QuickGrab}"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\QuickGrab.exe"; Parameters: "--restarted"; Flags: nowait skipifnotsilent
+Filename: "{app}\QuickGrab.exe"; Description: "{cm:LaunchProgram,QuickGrab}"; Flags: nowait postinstall skipifsilent shellexec
+Filename: "{app}\QuickGrab.exe"; Parameters: "--restarted"; Flags: nowait skipifnotsilent shellexec; Check: ShouldRelaunchSilent
+
+[Code]
+function ShouldRelaunchSilent: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+  begin
+    if CompareText(ParamStr(I), '/RELAUNCH') = 0 then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+end;

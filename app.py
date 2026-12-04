@@ -23,6 +23,7 @@ from config import (
     HISTORY_PATH,
     ICON_PATH,
     IPC_PATH,
+    IS_FROZEN,
     LOG_PATH,
     QUEUE_PATH,
     detect_platform,
@@ -639,7 +640,37 @@ def _parse_cli_args(argv: list[str]) -> tuple[bool, str, bool]:
     return start_minimized, initial_url, restarted
 
 
+def _detach_from_parent_console() -> None:
+    """Release inherited console/pipe stdio handles in frozen GUI builds so caller terminals exit cleanly."""
+    if not IS_FROZEN or os.name != "nt":
+        return
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.FreeConsole.argtypes = []
+        kernel32.FreeConsole.restype = ctypes.wintypes.BOOL
+        kernel32.GetStdHandle.argtypes = [ctypes.wintypes.DWORD]
+        kernel32.GetStdHandle.restype = ctypes.wintypes.HANDLE
+        kernel32.SetStdHandle.argtypes = [ctypes.wintypes.DWORD, ctypes.wintypes.HANDLE]
+        kernel32.SetStdHandle.restype = ctypes.wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [ctypes.wintypes.HANDLE]
+        kernel32.CloseHandle.restype = ctypes.wintypes.BOOL
+
+        kernel32.FreeConsole()
+
+        invalid_handle = ctypes.c_void_p(-1).value
+        closed: set[int] = set()
+        for std_id in (-10, -11, -12):
+            handle = kernel32.GetStdHandle(std_id & 0xFFFFFFFF)
+            if handle and handle != invalid_handle and handle not in closed:
+                kernel32.SetStdHandle(std_id & 0xFFFFFFFF, None)
+                kernel32.CloseHandle(handle)
+                closed.add(handle)
+    except Exception:
+        pass
+
+
 def main() -> None:
+    _detach_from_parent_console()
     _install_global_exception_hooks()
     _set_windows_app_id()
     start_minimized, initial_url, restarted = _parse_cli_args(sys.argv[1:])
