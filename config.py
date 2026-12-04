@@ -8,7 +8,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 APP_NAME = "QuickGrab"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 GITHUB_REPO = "HakanBabus/QuickGrab"
 
 APP_DIR = (

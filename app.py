@@ -207,7 +207,7 @@ class QuickGrabApp:
         self.tray_icon = pystray.Icon(
             "QuickGrab",
             self.icon_image,
-            "QuickGrab Video İndirici (Ctrl+Alt+D / Alt+Shift+D)",
+            f"QuickGrab v{APP_VERSION} (Ctrl+Alt+D / Alt+Shift+D)",
             menu=self._build_tray_menu(),
         )
 

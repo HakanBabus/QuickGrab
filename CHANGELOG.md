@@ -2,6 +2,11 @@
 
 Bu projedeki tüm önemli değişiklikler bu dosyada belgelenir.
 
+## [1.2.1] - 2026-12-04
+
+### İyileştirmeler
+- Pencere başlığı, üst başlık rozeti, Ayarlar sekmesi ve sistem tepsisi ipucunda güncel uygulama sürümü (`v1.2.1`) belirgin biçimde gösterilir.
+
 ## [1.2.0] - 2026-12-04
 
 ### Yeni Özellikler & İyileştirmeler

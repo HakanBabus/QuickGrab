@@ -237,7 +237,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         self._logo_ctk_image: ctk.CTkImage | None = None
         self._queue_items: list[QueueItem] = []
 
-        self.title("QuickGrab • Medya İndirici")
+        self.title(f"QuickGrab v{APP_VERSION} • Medya İndirici")
         self.geometry("760x640")
         self.minsize(720, 600)
         _apply_window_icon(self)
@@ -440,12 +440,12 @@ class DownloaderWindow(ctk.CTkToplevel):
         ctk.CTkLabel(
             title_row,
             text=f"v{APP_VERSION}",
-            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
-            fg_color=SURFACE_BG,
-            text_color=TEXT_SECONDARY,
-            corner_radius=6,
-            padx=7,
-            pady=1,
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            fg_color=ACCENT_SOFT,
+            text_color="#93C5FD",
+            corner_radius=7,
+            padx=8,
+            pady=2,
         ).grid(row=0, column=1, padx=(8, 0), sticky="w")
 
         ctk.CTkLabel(
@@ -1144,7 +1144,7 @@ class DownloaderWindow(ctk.CTkToplevel):
             command=self._on_auto_clip_toggled,
         ).grid(row=4, column=0, columnspan=3, padx=16, pady=(12, 14), sticky="w")
 
-        # Engine status card
+        # Engine & Version status card
         eng_card = ctk.CTkFrame(
             tab,
             fg_color=SURFACE_BG,
@@ -1153,59 +1153,71 @@ class DownloaderWindow(ctk.CTkToplevel):
             corner_radius=14,
         )
         eng_card.grid(row=1, column=0, pady=(0, 12), sticky="ew")
-        eng_card.grid_columnconfigure(1, weight=1)
+        eng_card.grid_columnconfigure(2, weight=1)
+
+        self.app_version_badge = ctk.CTkLabel(
+            eng_card,
+            text=f"QuickGrab v{APP_VERSION}",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            fg_color="#1E1B4B",
+            text_color="#A5B4FC",
+            corner_radius=8,
+            padx=10,
+            pady=5,
+        )
+        self.app_version_badge.grid(row=0, column=0, padx=(14, 6), pady=14, sticky="w")
 
         self.ytdlp_badge = ctk.CTkLabel(
             eng_card,
             text=f"yt-dlp v{get_yt_dlp_version()}",
-            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             fg_color=ACCENT_SOFT,
             text_color="#93C5FD",
             corner_radius=8,
-            padx=12,
+            padx=10,
             pady=5,
         )
-        self.ytdlp_badge.grid(row=0, column=0, padx=(16, 8), pady=14, sticky="w")
+        self.ytdlp_badge.grid(row=0, column=1, padx=4, pady=14, sticky="w")
 
         self.ffmpeg_badge = ctk.CTkLabel(
             eng_card,
             text="● FFmpeg Kontrol...",
-            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             fg_color=HOVER_BG,
             text_color=TEXT_SECONDARY,
             corner_radius=8,
-            padx=12,
+            padx=10,
             pady=5,
         )
-        self.ffmpeg_badge.grid(row=0, column=1, padx=4, pady=14, sticky="w")
+        self.ffmpeg_badge.grid(row=0, column=2, padx=4, pady=14, sticky="w")
 
         self.update_engine_btn = ctk.CTkButton(
             eng_card,
             text="yt-dlp Güncelle",
-            width=124,
+            width=112,
             height=32,
             corner_radius=8,
             fg_color=HOVER_BG,
             hover_color=BORDER_ACCENT,
             border_width=1,
             border_color=BORDER_ACCENT,
-            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             command=self._run_yt_dlp_update,
         )
-        self.update_engine_btn.grid(row=0, column=2, padx=(0, 8), pady=14, sticky="e")
+        self.update_engine_btn.grid(row=0, column=3, padx=(6, 6), pady=14, sticky="e")
 
         self.update_app_btn = ctk.CTkButton(
             eng_card,
             text="Uygulamayı Güncelle",
-            width=144,
+            width=136,
             height=32,
             corner_radius=8,
             fg_color=ACCENT_BLUE,
             hover_color=ACCENT_HOVER,
-            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             command=self._run_app_update,
         )
-        self.update_app_btn.grid(row=0, column=3, padx=(0, 16), pady=14, sticky="e")
+        self.update_app_btn.grid(row=0, column=4, padx=(0, 14), pady=14, sticky="e")
 
         # Supported platforms card
         plat_card = ctk.CTkFrame(
