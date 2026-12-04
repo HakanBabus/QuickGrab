@@ -20,7 +20,10 @@ dist/
 # Local user state & logs
 config.json
 history.json
+queue.json
+ipc.json
 *.tmp
+*.corrupt
 quickgrab.log
 quickgrab.log.*
 *.log

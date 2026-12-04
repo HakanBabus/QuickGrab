@@ -6,11 +6,11 @@ strPythonW = strDir & "\.venv\Scripts\pythonw.exe"
 strAppPy = strDir & "\app.py"
 
 If Not objFSO.FileExists(strPythonW) Then
-    MsgBox "QuickGrab sanal ortam (.venv) bulunamadi." & vbCrLf & vbCrLf & _
-           "Lutfen once kurulum adimlarini calistirin:" & vbCrLf & _
+    MsgBox "QuickGrab virtual environment (.venv) was not found." & vbCrLf & vbCrLf & _
+           "Please run the setup commands first:" & vbCrLf & _
            "python -m venv .venv" & vbCrLf & _
            ".\.venv\Scripts\python.exe -m pip install -r requirements.txt", _
-           vbExclamation, "QuickGrab - Kurulum Gerekli"
+           vbExclamation, "QuickGrab - Setup Required"
     WScript.Quit 1
 End If
 

@@ -41,8 +41,16 @@ jobs:
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           & $iscc "/DAppVersion=$version" installer.iss
 
-      - name: Upload QuickGrab-Setup.exe to Release
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Path "dist\QuickGrab-Setup.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  QuickGrab-Setup.exe" | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
+
+      - name: Upload Release Assets
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/QuickGrab-Setup.exe
+          files: |
+            dist/QuickGrab-Setup.exe
+            dist/SHA256SUMS.txt
           generate_release_notes: true

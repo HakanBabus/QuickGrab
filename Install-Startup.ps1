@@ -46,7 +46,7 @@ foreach ($LnkPath in $ShortcutTargets) {
         $Shortcut.Arguments = "`"$AppPy`""
     }
     $Shortcut.WorkingDirectory = $AppDir
-    $Shortcut.Description = "QuickGrab Video Indirici (Ctrl+Alt+D)"
+    $Shortcut.Description = "QuickGrab Media Downloader (Ctrl+Alt+D)"
     if (Test-Path $IconPath) {
         $Shortcut.IconLocation = $IconPath
     }

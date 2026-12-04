@@ -1,27 +1,27 @@
 ---
-name: Hata Bildirimi (Bug Report)
-about: Bir hata veya beklenmeyen davranış bildirin
+name: Bug Report
+about: Report a bug or unexpected behavior
 title: "[Bug] "
 labels: bug
 assignees: ""
 ---
 
-## Hata Açıklaması
-Ne olduğunu kısaca ve net biçimde açıklayın.
+## Bug Description
+Clearly and concisely describe what happened.
 
-## Yeniden Oluşturma Adımları
+## Steps to Reproduce
 1. ...
 2. ...
 3. ...
 
-## Beklenen Davranış
-Ne olmasını bekliyordunuz?
+## Expected Behavior
+What did you expect to happen?
 
-## Ortam Bilgileri
-- **Windows Sürümü:** (örn. Windows 11 24H2)
-- **Python Sürümü:** (örn. 3.12)
-- **yt-dlp Sürümü:** (Ayarlar sekmesinden görebilirsiniz)
-- **FFmpeg Kurulu mu?:** Evet / Hayır
+## Environment
+- **Windows Version:** (e.g. Windows 11 24H2)
+- **QuickGrab Version:** (e.g. v2.0.0)
+- **yt-dlp Version:** (shown in Settings & Engine)
+- **FFmpeg Installed?:** Yes / No
 
-## Log / Ekran Görüntüsü
-Varsa `quickgrab.log` içindeki ilgili satırları veya ekran görüntüsünü ekleyin.
+## Logs / Screenshots
+Attach relevant lines from `quickgrab.log` (Settings & Engine → Open Log File) or screenshots if applicable.

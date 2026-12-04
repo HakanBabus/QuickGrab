@@ -1,16 +1,16 @@
 ---
-name: Özellik İsteği (Feature Request)
-about: QuickGrab için yeni bir özellik veya iyileştirme önerin
+name: Feature Request
+about: Suggest a new feature or improvement for QuickGrab
 title: "[Feature] "
 labels: enhancement
 assignees: ""
 ---
 
-## Önerilen Özellik
-Hangi özelliği veya iyileştirmeyi görmek istersiniz?
+## Proposed Feature
+Describe the feature or improvement you would like to see.
 
-## Kullanım Senaryosu
-Bu özellik iş akışınızı nasıl kolaylaştıracak?
+## Use Case
+How would this improve your workflow?
 
-## Ek Bağlam
-Varsa örnekler, ekran görüntüleri veya referanslar ekleyin.
+## Additional Context
+Add any examples, screenshots, or references here.

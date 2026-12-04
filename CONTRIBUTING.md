@@ -1,8 +1,8 @@
-# QuickGrab'a Katkıda Bulunma
+# Contributing to QuickGrab
 
-QuickGrab'ı geliştirmeye katkıda bulunduğunuz için teşekkürler!
+Thank you for helping improve QuickGrab!
 
-## Geliştirme Ortamı Kurulumu
+## Development Setup
 
 ```powershell
 git clone https://github.com/HakanBabus/QuickGrab.git
@@ -11,18 +11,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Testleri Çalıştırma
+## Running Tests
 
-Her değişiklikten önce mevcut birim testlerinin geçtiğinden emin olun:
+Ensure the syntax check and unit test suite pass before opening a pull request:
 
 ```powershell
-.\.venv\Scripts\python.exe -m compileall -q app.py config.py downloader.py ui.py tests
+.\.venv\Scripts\python.exe -m compileall -q core app.py config.py downloader.py ui.py updater.py tests
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-## Pull Request Kuralları
+## Pull Request Guidelines
 
-- Değişiklikleri küçük, odaklı ve anlaşılır tutun.
-- Yeni bir yardımcı fonksiyon veya davranış ekliyorsanız `tests/test_core.py` içine birim testi ekleyin.
-- `config.json`, `history.json` veya `quickgrab.log` gibi yerel dosyaları commit'lemeyin (`.gitignore` bunları zaten hariç tutar).
-- UI değişikliklerinde açılış/kapanış akıcılığına ve karanlık tema tutarlılığına dikkat edin.
+- Keep changes focused, clean, and well-structured.
+- Place business logic in `core/` so it stays decoupled from Tkinter and easily testable.
+- Add unit tests under `tests/` for new features or bug fixes.
+- Do not commit local state or log files (`config.json`, `history.json`, `queue.json`, `ipc.json`, `quickgrab.log`).
+- Keep UI text in English and maintain dark-theme visual consistency.

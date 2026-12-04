@@ -10,11 +10,12 @@ import customtkinter as ctk
 
 import app
 import config
-from downloader import VideoInfo
+from core.models import TaskStatus, VideoInfo
 import ui
+from updater import UpdateInfo
 
 
-class TestAppIconAndSingleInstance(unittest.TestCase):
+class TestAppIconCliAndSingleInstance(unittest.TestCase):
     def test_create_app_icon_image(self) -> None:
         img = app.create_app_icon_image(128)
         self.assertEqual(img.size, (128, 128))
@@ -32,8 +33,16 @@ class TestAppIconAndSingleInstance(unittest.TestCase):
                 self.assertTrue(ico_path.exists())
                 self.assertGreater(ico_path.stat().st_size, 1000)
 
+    def test_parse_cli_args(self) -> None:
+        minimized, url = app._parse_cli_args(["--minimized", "https://youtu.be/dQw4w9WgXcQ"])
+        self.assertTrue(minimized)
+        self.assertEqual(url, "https://youtu.be/dQw4w9WgXcQ")
+
+        minimized2, url2 = app._parse_cli_args(["not-a-url"])
+        self.assertFalse(minimized2)
+        self.assertEqual(url2, "")
+
     def test_single_instance_socket_signaling(self) -> None:
-        # Pick an ephemeral free port for isolated testing
         probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         probe.bind(("127.0.0.1", 0))
         free_port = probe.getsockname()[1]
@@ -101,12 +110,15 @@ class TestDownloaderWindowUI(unittest.TestCase):
             title="Awesome Demo Video",
             uploader="QuickGrab Channel",
             duration_text="4:20",
+            duration_seconds=260.0,
             available_heights=[1080, 720, 480],
             thumbnail_url=None,
+            filesize_approx=15_000_000,
+            has_subtitles=True,
         )
         with mock.patch.object(ui, "fetch_video_info", return_value=fake):
             self.win.set_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
-            deadline = time.monotonic() + 2.0
+            deadline = time.monotonic() + 2.5
             while not self.win._has_video_info and time.monotonic() < deadline:
                 self.win._drain_callbacks()
                 self.root.update()
@@ -117,14 +129,17 @@ class TestDownloaderWindowUI(unittest.TestCase):
         self.assertIn("YouTube", self.win.platform_badge.cget("text"))
         self.assertEqual(self.win.download_btn.cget("state"), "normal")
 
-        # Clear resets state cleanly
+        # Smart playlist auto-toggle resets when returning to a single video
+        self.win.set_url("https://www.youtube.com/playlist?list=PL123")
+        self.assertTrue(self.win.playlist_var.get())
         self.win._clear_url()
+        self.assertFalse(self.win.playlist_var.get())
         self.assertFalse(self.win._has_video_info)
         self.assertEqual(self.win.download_btn.cget("state"), "disabled")
 
     def test_audio_format_disables_quality_and_subtitles(self) -> None:
-        self.win.format_menu.set("Ses (MP3 - 320k)")
-        self.win._on_format_selected("Ses (MP3 - 320k)")
+        self.win.format_menu.set("Audio (MP3 - 320k)")
+        self.win._on_format_selected("Audio (MP3 - 320k)")
         self.assertEqual(self.win.quality_menu.cget("state"), "disabled")
         self.assertEqual(self.win.subs_chk.cget("state"), "disabled")
 
@@ -133,21 +148,35 @@ class TestDownloaderWindowUI(unittest.TestCase):
         self.assertEqual(self.win.quality_menu.cget("state"), "normal")
         self.assertEqual(self.win.subs_chk.cget("state"), "normal")
 
-    def test_queue_enqueue_and_clear(self) -> None:
+    def test_queue_enqueue_and_clear_via_manager(self) -> None:
         self.win._enqueue_urls(
             [
                 "https://youtu.be/one",
                 "https://www.instagram.com/reel/two/",
             ]
         )
-        self.assertEqual(len(self.win._queue_items), 2)
-        self.assertEqual(self.win._queue_items[0].platform, "YouTube")
-        self.assertEqual(self.win._queue_items[1].platform, "Instagram")
+        tasks = self.win.manager.get_tasks()
+        self.assertEqual(len(tasks), 2)
+        self.assertEqual(tasks[0].platform, "YouTube")
+        self.assertEqual(tasks[1].platform, "Instagram")
 
-        self.win._queue_items[0].status = "Tamamlandı"
+        tasks[0].status = TaskStatus.COMPLETED
         self.win._clear_completed_queue()
-        self.assertEqual(len(self.win._queue_items), 1)
-        self.assertEqual(self.win._queue_items[0].platform, "Instagram")
+        remaining = self.win.manager.get_tasks()
+        self.assertEqual(len(remaining), 1)
+        self.assertEqual(remaining[0].platform, "Instagram")
+
+    def test_update_banner_display(self) -> None:
+        info = UpdateInfo(
+            available=True,
+            current_version="2.0.0",
+            latest_version="2.1.0",
+            release_url="https://github.com/HakanBabus/QuickGrab/releases/tag/v2.1.0",
+            method="release",
+            message="New version available: v2.1.0",
+        )
+        self.win.show_update_banner(info)
+        self.assertIn("v2.1.0", self.win.update_banner_lbl.cget("text"))
 
 
 if __name__ == "__main__":
