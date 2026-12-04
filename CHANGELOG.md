@@ -2,6 +2,11 @@
 
 All notable changes to QuickGrab are documented in this file.
 
+## [2.0.3] - 2026-12-04
+
+### Improvements & Safety
+- **Browser Cookies Disabled by Default (`ENABLE_BROWSER_COOKIES = False`):** Hid the browser cookie picker and disabled `cookiesfrombrowser` in the engine behind a feature flag while preserving the underlying implementation for future opt-in use.
+
 ## [2.0.2] - 2026-12-04
 
 ### Improvements & Fixes

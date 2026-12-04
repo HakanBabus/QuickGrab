@@ -80,16 +80,22 @@ class TestFormatAndOptions(unittest.TestCase):
 
     def test_build_common_opts(self) -> None:
         with mock.patch.object(engine, "find_ffmpeg_location", return_value=r"C:\ffmpeg\bin"):
-            opts = engine._build_common_opts(
+            # Cookies are disabled by default behind ENABLE_BROWSER_COOKIES = False
+            opts_disabled = engine._build_common_opts(
                 cookie_browser="firefox",
                 playlist_mode=True,
                 proxy_url="socks5://127.0.0.1:1080",
             )
-            self.assertFalse(opts["noplaylist"])
-            self.assertEqual(opts["socket_timeout"], 20)
-            self.assertEqual(opts["ffmpeg_location"], r"C:\ffmpeg\bin")
-            self.assertEqual(opts["cookiesfrombrowser"], ("firefox",))
-            self.assertEqual(opts["proxy"], "socks5://127.0.0.1:1080")
+            self.assertFalse(opts_disabled["noplaylist"])
+            self.assertEqual(opts_disabled["socket_timeout"], 20)
+            self.assertEqual(opts_disabled["ffmpeg_location"], r"C:\ffmpeg\bin")
+            self.assertNotIn("cookiesfrombrowser", opts_disabled)
+            self.assertEqual(opts_disabled["proxy"], "socks5://127.0.0.1:1080")
+
+            # Preserved cookie support still works cleanly when feature flag is enabled
+            with mock.patch.object(engine.app_config, "ENABLE_BROWSER_COOKIES", True):
+                opts_enabled = engine._build_common_opts(cookie_browser="firefox", playlist_mode=False)
+                self.assertEqual(opts_enabled["cookiesfrombrowser"], ("firefox",))
 
 
 class TestMetadataAndDownloads(unittest.TestCase):

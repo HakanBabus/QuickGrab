@@ -14,6 +14,7 @@ from PIL import Image
 import yt_dlp
 from yt_dlp.utils import download_range_func
 
+import config as app_config
 from config import FILENAME_TEMPLATES
 from core.errors import FFmpegMissingError, strip_ansi
 from core.ffmpeg import FFmpegInfo, find_ffmpeg_location, get_ffmpeg_info
@@ -139,7 +140,7 @@ def _build_common_opts(
     ffmpeg_loc = find_ffmpeg_location()
     if ffmpeg_loc:
         opts["ffmpeg_location"] = ffmpeg_loc
-    if cookie_browser and cookie_browser != "none":
+    if app_config.ENABLE_BROWSER_COOKIES and cookie_browser and cookie_browser != "none":
         opts["cookiesfrombrowser"] = (cookie_browser,)
     clean_proxy = validate_proxy_url(proxy_url) if proxy_url else ""
     if clean_proxy:

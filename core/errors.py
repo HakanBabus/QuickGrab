@@ -101,8 +101,8 @@ def classify_error(exc_or_msg: Exception | str) -> ClassifiedError:
     ):
         return ClassifiedError(
             category=ErrorCategory.RATE_LIMITED,
-            user_message="The site temporarily rate-limited requests (bot check / HTTP 429).",
-            hint="Select your signed-in browser under Browser Cookies and try again.",
+            user_message="The site temporarily rate-limited requests (HTTP 429 / bot check).",
+            hint="Wait a moment or try again later.",
             retryable=True,
             raw_message=raw,
         )
@@ -123,9 +123,9 @@ def classify_error(exc_or_msg: Exception | str) -> ClassifiedError:
     ):
         return ClassifiedError(
             category=ErrorCategory.AUTH_REQUIRED,
-            user_message="This content requires authentication.",
-            hint="Select your signed-in browser under Browser Cookies and try again.",
-            retryable=True,
+            user_message="This content requires login or is restricted.",
+            hint="Only publicly accessible videos are supported right now.",
+            retryable=False,
             raw_message=raw,
         )
 

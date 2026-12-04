@@ -936,7 +936,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         )
         self.video_meta_lbl.grid(row=1, column=1, padx=(0, 16), pady=(2, 16), sticky="new")
 
-        # ---- Format / Quality / Cookies & Extras Card ----
+        # ---- Format / Quality (& optional Cookies) & Extras Card ----
         opts_card = ctk.CTkFrame(
             tab,
             fg_color=SURFACE_BG,
@@ -945,7 +945,8 @@ class DownloaderWindow(ctk.CTkToplevel):
             corner_radius=14,
         )
         opts_card.grid(row=2, column=0, pady=(0, 12), sticky="ew")
-        opts_card.grid_columnconfigure((0, 1, 2), weight=1)
+        col_count = 3 if app_config.ENABLE_BROWSER_COOKIES else 2
+        opts_card.grid_columnconfigure(tuple(range(col_count)), weight=1)
 
         label_font = ctk.CTkFont(family="Segoe UI", size=11, weight="bold")
 
@@ -995,38 +996,41 @@ class DownloaderWindow(ctk.CTkToplevel):
         self.quality_menu.set(
             self._quality_key_to_label.get(self.config_data.get("default_quality", "best"), QUALITY_OPTIONS[0][1])
         )
-        self.quality_menu.grid(row=1, column=1, padx=8, pady=(0, 12), sticky="ew")
+        q_padx = 8 if app_config.ENABLE_BROWSER_COOKIES else (8, 14)
+        self.quality_menu.grid(row=1, column=1, padx=q_padx, pady=(0, 12), sticky="ew")
 
-        # Cookie browser
-        ctk.CTkLabel(opts_card, text="BROWSER COOKIES", font=label_font, text_color=TEXT_MUTED).grid(
-            row=0, column=2, padx=14, pady=(12, 4), sticky="w"
-        )
+        # Cookie browser (preserved behind ENABLE_BROWSER_COOKIES flag)
         self._cookie_label_to_key = {label: key for key, label in COOKIE_OPTIONS}
         self._cookie_key_to_label = {key: label for key, label in COOKIE_OPTIONS}
-        self.cookie_menu = ctk.CTkOptionMenu(
-            opts_card,
-            values=[label for _, label in COOKIE_OPTIONS],
-            height=36,
-            corner_radius=8,
-            fg_color=INPUT_BG,
-            button_color=HOVER_BG,
-            button_hover_color=BORDER_ACCENT,
-            dropdown_fg_color=SURFACE_BG,
-            dropdown_hover_color=HOVER_BG,
-            font=ctk.CTkFont(family="Segoe UI", size=12),
-            command=self._on_cookie_selected,
-        )
-        self.cookie_menu.set(
-            self._cookie_key_to_label.get(self.config_data.get("cookie_browser", "none"), COOKIE_OPTIONS[0][1])
-        )
-        self.cookie_menu.grid(row=1, column=2, padx=14, pady=(0, 12), sticky="ew")
+        self.cookie_menu: ctk.CTkOptionMenu | None = None
+        if app_config.ENABLE_BROWSER_COOKIES:
+            ctk.CTkLabel(opts_card, text="BROWSER COOKIES", font=label_font, text_color=TEXT_MUTED).grid(
+                row=0, column=2, padx=14, pady=(12, 4), sticky="w"
+            )
+            self.cookie_menu = ctk.CTkOptionMenu(
+                opts_card,
+                values=[label for _, label in COOKIE_OPTIONS],
+                height=36,
+                corner_radius=8,
+                fg_color=INPUT_BG,
+                button_color=HOVER_BG,
+                button_hover_color=BORDER_ACCENT,
+                dropdown_fg_color=SURFACE_BG,
+                dropdown_hover_color=HOVER_BG,
+                font=ctk.CTkFont(family="Segoe UI", size=12),
+                command=self._on_cookie_selected,
+            )
+            self.cookie_menu.set(
+                self._cookie_key_to_label.get(self.config_data.get("cookie_browser", "none"), COOKIE_OPTIONS[0][1])
+            )
+            self.cookie_menu.grid(row=1, column=2, padx=14, pady=(0, 12), sticky="ew")
 
         ctk.CTkFrame(opts_card, height=1, fg_color=BORDER_COLOR).grid(
-            row=2, column=0, columnspan=3, padx=14, sticky="ew"
+            row=2, column=0, columnspan=col_count, padx=14, sticky="ew"
         )
 
         extras = ctk.CTkFrame(opts_card, fg_color="transparent")
-        extras.grid(row=3, column=0, columnspan=3, padx=14, pady=12, sticky="ew")
+        extras.grid(row=3, column=0, columnspan=col_count, padx=14, pady=12, sticky="ew")
         extras.grid_columnconfigure(2, weight=1)
 
         self.subs_var = tk.BooleanVar(value=bool(self.config_data.get("download_subtitles", False)))
@@ -1983,7 +1987,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         self.video_meta_lbl.configure(text=user_msg)
         self.status_lbl.configure(text=user_msg, text_color=WARN_AMBER)
         self.hint_lbl.configure(
-            text=f"Tip: {hint}" if hint else "Select Browser Cookies and click ↻ to retry.",
+            text=f"Tip: {hint}" if hint else "Click ↻ to retry fetching metadata.",
             text_color=WARN_AMBER,
         )
 
@@ -1997,6 +2001,8 @@ class DownloaderWindow(ctk.CTkToplevel):
         return self._quality_label_to_key.get(self.quality_menu.get(), "best")
 
     def _get_selected_cookie(self) -> str:
+        if not app_config.ENABLE_BROWSER_COOKIES or self.cookie_menu is None:
+            return "none"
         return self._cookie_label_to_key.get(self.cookie_menu.get(), "none")
 
     def _sync_quality_state(self) -> None:

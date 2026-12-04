@@ -26,8 +26,9 @@ from core.validators import (
 )
 
 APP_NAME = "QuickGrab"
-APP_VERSION = "2.0.2"
+APP_VERSION = "2.0.3"
 GITHUB_REPO = "HakanBabus/QuickGrab"
+ENABLE_BROWSER_COOKIES = False
 
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 APP_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else Path(__file__).resolve().parent
@@ -125,6 +126,7 @@ __all__ = [
     "DATA_DIR",
     "DEFAULT_CONFIG",
     "DEFAULT_DOWNLOAD_DIR",
+    "ENABLE_BROWSER_COOKIES",
     "FILENAME_TEMPLATES",
     "GITHUB_REPO",
     "HISTORY_PATH",

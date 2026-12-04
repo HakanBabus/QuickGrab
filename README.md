@@ -60,8 +60,8 @@ Copy any link, press **`Ctrl + Alt + D`**, and grab it in seconds.
       Run 1–3 concurrent downloads with live per-item progress bars, cancel/retry controls, crash-safe queue persistence, and instant history search.
     </td>
     <td width="50%">
-      <h3>🛡️ Verified Self-Updater, Cookies & Network Controls</h3>
-      SHA-256 verified updates, browser cookies (Firefox, Edge, Chrome, Brave, Opera, Vivaldi), speed limits, proxy support, and actionable error tips.
+      <h3>🛡️ Verified Self-Updater & Network Controls</h3>
+      SHA-256 verified updates, optional auto-clipboard detection, speed limits, proxy support, and actionable error tips.
     </td>
   </tr>
 </table>
@@ -178,9 +178,9 @@ QuickGrab/
 ## ❓ FAQ
 
 <details>
-<summary><b>Instagram, X, or age-restricted YouTube videos fail to download</b></summary>
+<summary><b>Some private or age-restricted videos fail to download</b></summary>
 
-Select the browser where you're signed in under **Browser Cookies** (`Firefox`, `Edge`, `Chrome`, `Brave`, `Opera`, or `Vivaldi`) and click the `↻` button. If Chrome or Edge locks its cookie database while open, either close the browser briefly or use Firefox cookies.
+QuickGrab currently supports publicly accessible videos without accessing your browser cookie databases (for maximum privacy and security).
 
 </details>
 
