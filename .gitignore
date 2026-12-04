@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Packaging / build outputs
+build/
+dist/
+*.egg-info/
+*.spec
+
+# Local user state & logs
+config.json
+history.json
+*.tmp
+quickgrab.log
+quickgrab.log.*
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
