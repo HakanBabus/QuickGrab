@@ -162,8 +162,9 @@ flowchart LR
 ```text
 QuickGrab/
 ├── app.py                     # Sistem tepsisi, global kısayollar, tek-örnek dinleyici, pre-warm
-├── ui.py                      # 3 sekmeli karanlık tema arayüz (İndir • Kuyruk & Geçmiş • Ayarlar)
+├── ui.py                      # 3 sekmeli modern karanlık tema arayüz (İndir • Kuyruk • Ayarlar)
 ├── downloader.py              # yt-dlp + FFmpeg indirme, kesit alma, önizleme ve güncelleme motoru
+├── updater.py                 # GitHub Releases / Git üzerinden otomatik kendini güncelleme sistemi
 ├── config.py                  # Atomik ayar/geçmiş yönetimi ve 20+ platform algılama
 ├── Start-QuickGrab.vbs        # Konsol penceresi olmadan Windows başlatıcısı
 ├── Install-Startup.ps1        # Windows Başlangıç & Başlat Menüsü kısayol kurulum/kaldırma betiği

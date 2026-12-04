@@ -6,6 +6,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+APP_NAME = "QuickGrab"
+APP_VERSION = "1.2.0"
+GITHUB_REPO = "HakanBabus/QuickGrab"
+
 APP_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = APP_DIR / "config.json"
 HISTORY_PATH = APP_DIR / "history.json"

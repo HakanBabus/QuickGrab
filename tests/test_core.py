@@ -1,77 +1,67 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 import config
-import downloader
 
 
 class TestPlatformDetection(unittest.TestCase):
-    def test_major_platforms(self) -> None:
+    def test_all_supported_platforms(self) -> None:
         cases = {
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ": "YouTube",
             "https://youtu.be/dQw4w9WgXcQ": "YouTube",
+            "https://m.youtube.com/shorts/abc123": "YouTube",
             "https://www.instagram.com/reel/ABC123/": "Instagram",
+            "https://instagr.am/p/XYZ/": "Instagram",
             "https://www.tiktok.com/@user/video/123456": "TikTok",
             "https://vm.tiktok.com/ZMj12345/": "TikTok",
             "https://x.com/user/status/123456": "X / Twitter",
+            "https://twitter.com/user/status/123456": "X / Twitter",
             "https://www.reddit.com/r/python/comments/abc/": "Reddit",
-            "https://kick.com/streamer": "Kick",
+            "https://v.redd.it/abcdef123": "Reddit",
+            "https://www.facebook.com/watch/?v=123": "Facebook",
+            "https://fb.watch/abc123/": "Facebook",
             "https://clips.twitch.tv/FunnyClip": "Twitch",
+            "https://kick.com/streamer": "Kick",
             "https://www.threads.net/@user/post/123": "Threads",
-            "https://soundcloud.com/artist/track": "SoundCloud",
+            "https://www.threads.com/@user/post/123": "Threads",
+            "https://pin.it/abc123": "Pinterest",
             "https://vimeo.com/123456": "Vimeo",
+            "https://dai.ly/x8abc": "Dailymotion",
+            "https://www.linkedin.com/posts/user-123": "LinkedIn",
+            "https://www.snapchat.com/spotlight/123": "Snapchat",
+            "https://soundcloud.com/artist/track": "SoundCloud",
+            "https://artist.bandcamp.com/track/song": "Bandcamp",
+            "https://www.bilibili.com/video/BV123": "Bilibili",
+            "https://streamable.com/abcde": "Streamable",
+            "https://www.loom.com/share/abc123": "Loom",
+            "https://vkvideo.ru/video-1_2": "VK",
         }
         for url, expected in cases.items():
-            self.assertEqual(config.detect_platform(url), expected)
+            with self.subTest(url=url):
+                name, color = config.detect_platform_info(url)
+                self.assertEqual(name, expected)
+                self.assertTrue(color.startswith("#"))
 
     def test_invalid_or_unknown_urls(self) -> None:
+        self.assertIsNone(config.detect_platform(""))
         self.assertIsNone(config.detect_platform("not a url"))
         self.assertIsNone(config.detect_platform("https://example.com/video.mp4"))
         self.assertFalse(config.is_valid_url("ftp://example.com/file"))
+        self.assertFalse(config.is_valid_url("javascript:alert(1)"))
         self.assertTrue(config.is_valid_url("https://example.com/watch?v=1"))
+        self.assertTrue(config.is_valid_url("  http://example.com/video  "))
 
     def test_playlist_detection(self) -> None:
         self.assertTrue(config.is_playlist_url("https://www.youtube.com/watch?v=abc&list=PL123"))
         self.assertTrue(config.is_playlist_url("https://www.youtube.com/playlist?list=PL123"))
+        self.assertTrue(config.is_playlist_url("https://soundcloud.com/artist/sets/my-album"))
+        # YouTube auto-generated Mix/Radio URLs should NOT force playlist mode
         self.assertFalse(config.is_playlist_url("https://www.youtube.com/watch?v=abc&list=RDabc"))
+        self.assertFalse(config.is_playlist_url("https://www.youtube.com/watch?v=abc&list=RDMM123"))
         self.assertFalse(config.is_playlist_url("https://www.youtube.com/watch?v=abc"))
-
-
-class TestDownloaderHelpers(unittest.TestCase):
-    def test_parse_time_to_seconds(self) -> None:
-        self.assertIsNone(downloader.parse_time_to_seconds(""))
-        self.assertEqual(downloader.parse_time_to_seconds("45"), 45.0)
-        self.assertEqual(downloader.parse_time_to_seconds("01:30"), 90.0)
-        self.assertEqual(downloader.parse_time_to_seconds("01:02:03"), 3723.0)
-        with self.assertRaises(ValueError):
-            downloader.parse_time_to_seconds("1:2:3:4")
-
-    def test_parse_time_range(self) -> None:
-        self.assertIsNone(downloader.parse_time_range("", ""))
-        self.assertEqual(downloader.parse_time_range("00:10", "00:45"), (10.0, 45.0))
-        with self.assertRaises(ValueError):
-            downloader.parse_time_range("01:00", "00:30")
-
-    def test_build_format_selector(self) -> None:
-        self.assertEqual(downloader.build_format_selector("best", "mp3"), "bestaudio/best")
-        self.assertIn("height<=1080", downloader.build_format_selector("1080", "mp4"))
-        self.assertEqual(downloader.build_format_selector("best", "mkv"), "bv*+ba/best")
-
-    def test_cookie_browsers_include_opera(self) -> None:
-        keys = [k for k, _ in downloader.COOKIE_OPTIONS]
-        for expected in ("none", "firefox", "edge", "chrome", "brave", "opera", "vivaldi"):
-            self.assertIn(expected, keys)
-
-    def test_find_ffmpeg_location_caching(self) -> None:
-        with mock.patch.object(downloader.shutil, "which", return_value=r"C:\ffmpeg\bin\ffmpeg.exe") as mock_which:
-            first = downloader.find_ffmpeg_location(force_refresh=True)
-            second = downloader.find_ffmpeg_location()
-            self.assertEqual(first, r"C:\ffmpeg\bin")
-            self.assertEqual(second, r"C:\ffmpeg\bin")
-            self.assertEqual(mock_which.call_count, 1)
+        self.assertFalse(config.is_playlist_url("not a url"))
 
 
 class TestConfigAndHistory(unittest.TestCase):
@@ -80,25 +70,47 @@ class TestConfigAndHistory(unittest.TestCase):
             cfg_path = Path(tmpdir) / "config.json"
             dl_dir = str(Path(tmpdir) / "downloads")
             with mock.patch.object(config, "CONFIG_PATH", cfg_path):
-                data = dict(config.DEFAULT_CONFIG, download_dir=dl_dir, default_quality="1080")
+                data = dict(config.DEFAULT_CONFIG, download_dir=dl_dir, default_quality="1080", auto_clipboard=True)
                 config.save_config(data)
                 self.assertTrue(cfg_path.exists())
                 self.assertFalse(cfg_path.with_suffix(".json.tmp").exists())
                 loaded = config.load_config()
                 self.assertEqual(loaded["default_quality"], "1080")
                 self.assertEqual(loaded["download_dir"], dl_dir)
+                self.assertTrue(loaded["auto_clipboard"])
 
-    def test_history_persistence(self) -> None:
+    def test_load_config_recovers_from_corrupt_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = Path(tmpdir) / "config.json"
+            cfg_path.write_text("{broken json!!!", encoding="utf-8")
+            default_dl = str(Path(tmpdir) / "default_dl")
+            with (
+                mock.patch.object(config, "CONFIG_PATH", cfg_path),
+                mock.patch.dict(config.DEFAULT_CONFIG, {"download_dir": default_dl}),
+            ):
+                loaded = config.load_config()
+                self.assertEqual(loaded["default_format"], "mp4")
+                self.assertEqual(loaded["download_dir"], default_dl)
+
+    def test_history_persistence_limit_and_recovery(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             hist_path = Path(tmpdir) / "history.json"
             with mock.patch.object(config, "HISTORY_PATH", hist_path):
                 self.assertEqual(config.load_history(), [])
-                config.append_history({"title": "Test Video", "url": "https://youtu.be/1"})
+                for i in range(5):
+                    config.append_history({"title": f"Video {i}", "url": f"https://youtu.be/{i}"}, limit=3)
                 loaded = config.load_history()
-                self.assertEqual(len(loaded), 1)
-                self.assertEqual(loaded[0]["title"], "Test Video")
-                config.clear_history()
+                self.assertEqual(len(loaded), 3)
+                # Most recent entry should be first
+                self.assertEqual(loaded[0]["title"], "Video 4")
+                self.assertIn("timestamp", loaded[0])
+
+                # Corrupt file recovery
+                hist_path.write_text("not-json", encoding="utf-8")
                 self.assertEqual(config.load_history(), [])
+
+                config.clear_history()
+                self.assertFalse(hist_path.exists())
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ from PIL import Image
 import pyperclip
 
 from config import (
+    APP_VERSION,
     FILENAME_TEMPLATES,
     ICON_PATH,
     SUPPORTED_PLATFORMS,
@@ -37,6 +38,7 @@ from downloader import (
     get_yt_dlp_version,
     update_yt_dlp,
 )
+from updater import apply_update
 
 # Modern Midnight Obsidian + Electric Indigo/Blue Palette
 BG_DARK = "#0B0F1A"
@@ -196,6 +198,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         on_notify: Callable[[str, str], None] | None = None,
         on_config_changed: Callable[[], None] | None = None,
         on_close_callback: Callable[[], None] | None = None,
+        on_request_restart: Callable[[], None] | None = None,
         show_on_init: bool = True,
         icon_image: Image.Image | None = None,
     ) -> None:
@@ -211,6 +214,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         self.on_notify = on_notify
         self.on_config_changed = on_config_changed
         self.on_close_callback = on_close_callback
+        self.on_request_restart = on_request_restart
         self._app_icon_pil = icon_image
 
         self._callback_queue: queue.Queue[Callable[[], None]] = queue.Queue()
@@ -226,6 +230,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         self._fetch_after_id: str | None = None
         self._fade_after_id: str | None = None
         self._topmost_after_id: str | None = None
+        self._drain_after_id: str | None = None
         self._history_loaded = False
         self._active_tab = "download"
         self._thumb_ctk_image: ctk.CTkImage | None = None
@@ -243,7 +248,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         self.bind("<Escape>", self._on_escape_pressed)
 
         # Start thread-safe callback drainer
-        self.after(30, self._drain_callbacks)
+        self._drain_after_id = self.after(30, self._drain_callbacks)
 
         # Pre-paint every CustomTkinter canvas and apply dark titlebar while invisible
         self.deiconify()
@@ -279,7 +284,18 @@ class DownloaderWindow(ctk.CTkToplevel):
                 logging.exception("UI callback failed")
             processed += 1
         if self.winfo_exists():
-            self.after(30, self._drain_callbacks)
+            self._drain_after_id = self.after(30, self._drain_callbacks)
+
+    def destroy(self) -> None:
+        if self._drain_after_id:
+            try:
+                self.after_cancel(self._drain_after_id)
+            except Exception:
+                pass
+            self._drain_after_id = None
+        self._cancel_fade()
+        self._cancel_pending_debounce()
+        super().destroy()
 
     # ------------------------------------------------------------------
     # Window Presentation & Smooth Transitions
@@ -397,7 +413,8 @@ class DownloaderWindow(ctk.CTkToplevel):
         logo_pil = self._app_icon_pil
         if logo_pil is None and ICON_PATH.exists():
             try:
-                logo_pil = Image.open(ICON_PATH).convert("RGBA")
+                with Image.open(ICON_PATH) as opened:
+                    logo_pil = opened.convert("RGBA")
             except Exception:
                 logo_pil = None
 
@@ -422,7 +439,7 @@ class DownloaderWindow(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             title_row,
-            text="v1.1",
+            text=f"v{APP_VERSION}",
             font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
             fg_color=SURFACE_BG,
             text_color=TEXT_SECONDARY,
@@ -1165,15 +1182,30 @@ class DownloaderWindow(ctk.CTkToplevel):
         self.update_engine_btn = ctk.CTkButton(
             eng_card,
             text="yt-dlp Güncelle",
-            width=136,
+            width=124,
+            height=32,
+            corner_radius=8,
+            fg_color=HOVER_BG,
+            hover_color=BORDER_ACCENT,
+            border_width=1,
+            border_color=BORDER_ACCENT,
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+            command=self._run_yt_dlp_update,
+        )
+        self.update_engine_btn.grid(row=0, column=2, padx=(0, 8), pady=14, sticky="e")
+
+        self.update_app_btn = ctk.CTkButton(
+            eng_card,
+            text="Uygulamayı Güncelle",
+            width=144,
             height=32,
             corner_radius=8,
             fg_color=ACCENT_BLUE,
             hover_color=ACCENT_HOVER,
             font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
-            command=self._run_yt_dlp_update,
+            command=self._run_app_update,
         )
-        self.update_engine_btn.grid(row=0, column=2, padx=16, pady=14, sticky="e")
+        self.update_app_btn.grid(row=0, column=3, padx=(0, 16), pady=14, sticky="e")
 
         # Supported platforms card
         plat_card = ctk.CTkFrame(
@@ -1504,6 +1536,23 @@ class DownloaderWindow(ctk.CTkToplevel):
         self._apply_ffmpeg_status(ffmpeg_found)
         if self.on_notify:
             self.on_notify("yt-dlp Güncelleme" if ok else "Güncelleme Hatası", msg)
+
+    def _run_app_update(self) -> None:
+        self.update_app_btn.configure(state="disabled", text="Kontrol Ediliyor...")
+        threading.Thread(target=self._app_update_worker, daemon=True).start()
+
+    def _app_update_worker(self) -> None:
+        ok, msg, needs_restart = apply_update()
+        self._post_ui(lambda: self._on_app_updated(ok, msg, needs_restart))
+
+    def _on_app_updated(self, ok: bool, msg: str, needs_restart: bool) -> None:
+        if not self.winfo_exists():
+            return
+        self.update_app_btn.configure(state="normal", text="Uygulamayı Güncelle")
+        if self.on_notify:
+            self.on_notify("QuickGrab Güncelleme" if ok else "Güncelleme Hatası", msg)
+        if ok and needs_restart and self.on_request_restart:
+            self.after(600, self.on_request_restart)
 
     # ------------------------------------------------------------------
     # Single Download

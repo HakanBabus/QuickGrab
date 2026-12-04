@@ -2,6 +2,15 @@
 
 Bu projedeki tüm önemli değişiklikler bu dosyada belgelenir.
 
+## [1.2.0] - 2026-12-04
+
+### Yeni Özellikler & İyileştirmeler
+- **Kendini Güncelleme (Self-Updater):** `updater.py` ile GitHub Releases ve Git `main` dalı üzerinden otomatik güncelleme kontrolü, tek tıkla güncelleme ve otomatik yeniden başlatma eklendi.
+- **Yeni Modern Arayüz & İkon:** Gece siyahı (Midnight Obsidian) tema, özel pill navigasyon barı ve 512×512 supersampling ile üretilmiş yeni indigo–camgöbeği indirme ikonu eklendi.
+- **Windows Görev Çubuğu & Bildirim Düzeltmesi:** Python simgesi sorunu ve bildirim gönderici adı (`QuickGrab`) düzeltildi.
+- **Thread-Safe Video Bilgisi Alma:** `StringVar.trace_add` + `queue.Queue` tabanlı callback dağıtıcısı ve `socket_timeout` ile bilgi alma takılmaları giderildi.
+- **Kapsamlı Test Paketi:** `test_core.py`, `test_downloader.py`, `test_app_and_ui.py` ve `test_updater.py` test dosyaları eklendi.
+
 ## [1.1.0] - 2026-12-04
 
 ### İyileştirmeler

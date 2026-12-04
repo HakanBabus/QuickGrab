@@ -15,9 +15,10 @@ import pyperclip
 import pystray
 from PIL import Image, ImageDraw
 
-from config import APP_DIR, ICON_PATH, detect_platform, load_config, save_config
+from config import APP_DIR, APP_VERSION, ICON_PATH, detect_platform, load_config, save_config
 from downloader import update_yt_dlp
 from ui import DownloaderWindow
+from updater import apply_update, check_for_updates, spawn_restarted_app
 
 _log_handler = RotatingFileHandler(
     str(APP_DIR / "quickgrab.log"),
@@ -231,6 +232,10 @@ class QuickGrabApp:
                 "yt-dlp Güncelle",
                 lambda _icon, _item: threading.Thread(target=self._run_update, daemon=True).start(),
             ),
+            pystray.MenuItem(
+                "QuickGrab Güncelle",
+                lambda _icon, _item: threading.Thread(target=self._run_app_update, daemon=True).start(),
+            ),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem(
                 "Çıkış",
@@ -252,6 +257,9 @@ class QuickGrabApp:
             elif action == "shutdown":
                 self.shutdown()
                 return
+            elif action == "restart":
+                self.restart()
+                return
         if not self.stop_event.is_set():
             self.root.after(100, self._poll_ui_queue)
 
@@ -272,6 +280,7 @@ class QuickGrabApp:
                 on_notify=self.notify,
                 on_config_changed=self._on_ui_config_changed,
                 on_close_callback=self._on_popup_closed,
+                on_request_restart=lambda: self.ui_queue.put(("restart", None)),
                 show_on_init=False,
                 icon_image=self.icon_image,
             )
@@ -297,6 +306,7 @@ class QuickGrabApp:
                 on_notify=self.notify,
                 on_config_changed=self._on_ui_config_changed,
                 on_close_callback=self._on_popup_closed,
+                on_request_restart=lambda: self.ui_queue.put(("restart", None)),
                 show_on_init=True,
                 icon_image=self.icon_image,
             )
@@ -327,6 +337,24 @@ class QuickGrabApp:
         self.notify("QuickGrab", "yt-dlp güncelleniyor...")
         ok, msg = update_yt_dlp()
         self.notify("yt-dlp Güncelleme" if ok else "Güncelleme Hatası", msg)
+
+    def _run_app_update(self) -> None:
+        self.notify("QuickGrab", "Uygulama güncellemeleri kontrol ediliyor...")
+        ok, msg, needs_restart = apply_update()
+        self.notify("QuickGrab Güncelleme" if ok else "Güncelleme Hatası", msg)
+        if ok and needs_restart:
+            self.ui_queue.put(("restart", None))
+
+    def _startup_update_check(self) -> None:
+        time.sleep(5.0)
+        if self.stop_event.is_set():
+            return
+        try:
+            info = check_for_updates()
+            if info.available:
+                self.notify("QuickGrab Güncellemesi Mevcut", info.message)
+        except Exception:
+            pass
 
     def _hotkey_listener(self) -> None:
         user32 = ctypes.windll.user32
@@ -396,11 +424,19 @@ class QuickGrabApp:
         threading.Thread(target=self._hotkey_listener, daemon=True).start()
         threading.Thread(target=self._instance_listener, daemon=True).start()
         threading.Thread(target=self._clipboard_watcher, daemon=True).start()
+        threading.Thread(target=self._startup_update_check, daemon=True).start()
 
         self.root.after(100, self._poll_ui_queue)
         self.root.after(150, self._prewarm_popup)
-        self.notify("QuickGrab Hazır", "Ctrl+Alt+D veya Alt+Shift+D ile açabilirsiniz.")
+        self.notify(f"QuickGrab v{APP_VERSION} Hazır", "Ctrl+Alt+D veya Alt+Shift+D ile açabilirsiniz.")
         self.root.mainloop()
+
+    def restart(self) -> None:
+        self.shutdown()
+        try:
+            spawn_restarted_app()
+        except Exception:
+            logging.exception("Failed to restart QuickGrab")
 
     def shutdown(self) -> None:
         self.stop_event.set()
@@ -422,7 +458,7 @@ class QuickGrabApp:
 
 def _set_windows_app_id() -> None:
     try:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("HakanBabus.QuickGrab.Desktop.1")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("QuickGrab")
     except Exception:
         pass
 
