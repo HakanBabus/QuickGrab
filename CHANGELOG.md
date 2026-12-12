@@ -2,6 +2,13 @@
 
 All notable changes to QuickGrab are documented in this file.
 
+## [2.0.4] - 2026-12-12
+
+### Bug Fixes
+- **Fixed Infinite Loading / Thumbnail `TclError`:** Resolved a CustomTkinter `CTkLabel` image reference crash (`image "pyimageN" doesn't exist`) that permanently froze metadata fetching and progress indicators after loading a video preview and pasting a new link.
+- **Prevented Metadata Fetch Starvation & Duplicate Downloads:** Stale metadata/thumbnail workers now bail out early, increased metadata pool concurrency, and blocked pressing `Enter` from spawning duplicate simultaneous downloads while a download is active.
+- **UI & Stability Hardening:** Stopped indeterminate progress animations cleanly on download completion/failure/cancellation, preserved `"Fetching Info..."` button state during concurrent fetches, validated trim timestamps before queueing, and guarded folder-open/shutdown edge cases.
+
 ## [2.0.3] - 2026-12-04
 
 ### Improvements & Safety

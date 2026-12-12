@@ -361,6 +361,7 @@ class DownloaderWindow(ctk.CTkToplevel):
             return
         # Update single download progress bar if this is the active download tab task
         if progress.task_id == self._active_single_task_id:
+            self.progress_bar.stop()
             self.progress_bar.configure(mode="determinate", progress_color=ACCENT_BLUE)
             self.progress_bar.set(progress.fraction)
             self.status_lbl.configure(text=progress.status_text, text_color="#93C5FD")
@@ -384,6 +385,7 @@ class DownloaderWindow(ctk.CTkToplevel):
         if task.id == self._active_single_task_id:
             self._active_single_task_id = None
             self._last_downloaded_path = task.saved_path
+            self.progress_bar.stop()
             self.progress_bar.configure(mode="determinate", progress_color=SUCCESS_GREEN)
             self.progress_bar.set(1.0)
             filename = os.path.basename(task.saved_path) if task.saved_path else task.title
@@ -402,6 +404,7 @@ class DownloaderWindow(ctk.CTkToplevel):
             return
         if task.id == self._active_single_task_id:
             self._active_single_task_id = None
+            self.progress_bar.stop()
             self.progress_bar.configure(mode="determinate", progress_color=DANGER_RED)
             self.status_lbl.configure(text=f"Error: {task.error_message}", text_color=DANGER_RED)
             self.hint_lbl.configure(
@@ -418,6 +421,7 @@ class DownloaderWindow(ctk.CTkToplevel):
             return
         if task.id == self._active_single_task_id:
             self._active_single_task_id = None
+            self.progress_bar.stop()
             self.progress_bar.configure(mode="determinate", progress_color=WARN_AMBER)
             self.progress_bar.set(0)
             self.status_lbl.configure(text="Download cancelled.", text_color=WARN_AMBER)
@@ -434,6 +438,14 @@ class DownloaderWindow(ctk.CTkToplevel):
         self._update_queue_nav_badge()
 
     def _reset_download_button(self) -> None:
+        if self._is_fetching_info:
+            self.download_btn.configure(
+                text="Fetching Info...",
+                state="disabled",
+                fg_color=ACCENT_BLUE,
+                hover_color=ACCENT_HOVER,
+            )
+            return
         state = "normal" if self._has_video_info else "disabled"
         self.download_btn.configure(
             text="⬇  Download",
@@ -1783,6 +1795,14 @@ class DownloaderWindow(ctk.CTkToplevel):
         self._apply_smart_playlist_toggle(cleaned)
         if is_valid_url(cleaned):
             self._schedule_info_fetch(cleaned)
+        else:
+            self._fetch_token += 1
+            self._is_fetching_info = False
+            self._has_video_info = False
+            self._current_video_info = None
+            self._set_fetching_indicator(False)
+            if not self._is_downloading:
+                self.download_btn.configure(state="disabled", text="⬇  Download")
 
     def _clear_url(self) -> None:
         self._cancel_pending_debounce()
@@ -1863,8 +1883,22 @@ class DownloaderWindow(ctk.CTkToplevel):
             self.platform_badge.configure(text="●  Waiting for Link", fg_color=SURFACE_BG, text_color=TEXT_SECONDARY)
 
     def _clear_thumbnail(self) -> None:
+        if not self.winfo_exists():
+            return
+        # Clear the underlying tk.Label image while the CTkImage/PhotoImage is still alive.
+        # CustomTkinter's CTkLabel.configure(image=None) does not reset _label's image option,
+        # which otherwise leaves a dangling "pyimageN" reference and raises TclError after GC.
+        inner_label = getattr(self.thumb_lbl, "_label", None)
+        if inner_label is not None:
+            try:
+                inner_label.configure(image="")
+            except Exception:
+                pass
+        try:
+            self.thumb_lbl.configure(image=None, text="▶  Preview")
+        except Exception:
+            _logger.debug("Ignoring thumbnail clear error", exc_info=True)
         self._thumb_ctk_image = None
-        self.thumb_lbl.configure(image=None, text="▶  Preview")
 
     def _schedule_info_fetch(self, url: str) -> None:
         self._fetch_after_id = None
@@ -1886,9 +1920,13 @@ class DownloaderWindow(ctk.CTkToplevel):
         cookie_browser = self._get_selected_cookie()
         playlist_mode = bool(self.playlist_var.get())
         proxy_url = str(self.config_data.get("proxy_url", ""))
-        self.manager.submit_metadata(
+        fut = self.manager.submit_metadata(
             self._fetch_info_worker, token, url, cookie_browser, playlist_mode, proxy_url
         )
+        if fut is None:
+            self._is_fetching_info = False
+            self._set_fetching_indicator(False)
+            self._reset_download_button()
 
     def _fetch_info_worker(
         self,
@@ -1898,6 +1936,8 @@ class DownloaderWindow(ctk.CTkToplevel):
         playlist_mode: bool,
         proxy_url: str,
     ) -> None:
+        if token != self._fetch_token:
+            return
         try:
             kwargs: dict[str, Any] = {
                 "cookie_browser": cookie_browser,
@@ -1906,12 +1946,16 @@ class DownloaderWindow(ctk.CTkToplevel):
             if proxy_url:
                 kwargs["proxy_url"] = proxy_url
             info = fetch_video_info(url, **kwargs)
+            if token != self._fetch_token:
+                return
             self._post_ui(lambda: self._apply_video_info(token, info))
-            if info.thumbnail_url:
+            if info.thumbnail_url and token == self._fetch_token:
                 thumb_pil = fetch_thumbnail_image(info.thumbnail_url, size=(176, 99))
-                if thumb_pil is not None:
+                if thumb_pil is not None and token == self._fetch_token:
                     self._post_ui(lambda: self._apply_thumbnail(token, thumb_pil))
         except Exception as exc:
+            if token != self._fetch_token:
+                return
             _logger.warning("fetch_video_info failed for %s: %s", url, exc)
             classified = classify_error(exc)
             self._post_ui(lambda: self._apply_info_error(token, classified.user_message, classified.hint))
@@ -1919,8 +1963,18 @@ class DownloaderWindow(ctk.CTkToplevel):
     def _apply_thumbnail(self, token: int, thumb_pil: Any) -> None:
         if token != self._fetch_token or not self.winfo_exists():
             return
-        self._thumb_ctk_image = ctk.CTkImage(light_image=thumb_pil, dark_image=thumb_pil, size=(176, 99))
-        self.thumb_lbl.configure(image=self._thumb_ctk_image, text="")
+        new_img = ctk.CTkImage(light_image=thumb_pil, dark_image=thumb_pil, size=(176, 99))
+        # Detach any stale Tk image first, assign the new image before updating text,
+        # and keep the previous CTkImage alive until the swap completes.
+        inner_label = getattr(self.thumb_lbl, "_label", None)
+        if inner_label is not None:
+            try:
+                inner_label.configure(image="")
+            except Exception:
+                pass
+        self.thumb_lbl.configure(image=new_img)
+        self.thumb_lbl.configure(text="")
+        self._thumb_ctk_image = new_img
 
     def _apply_video_info(self, token: int, info: VideoInfo) -> None:
         if token != self._fetch_token or not self.winfo_exists():
@@ -2096,8 +2150,12 @@ class DownloaderWindow(ctk.CTkToplevel):
             self.settings_folder_lbl.configure(text=self.config_data["download_dir"])
 
     def _open_download_folder(self) -> None:
-        os.makedirs(self.config_data["download_dir"], exist_ok=True)
-        os.startfile(self.config_data["download_dir"])
+        try:
+            os.makedirs(self.config_data["download_dir"], exist_ok=True)
+            os.startfile(self.config_data["download_dir"])
+        except OSError as exc:
+            _logger.warning("Could not open download folder: %s", exc)
+            self.status_lbl.configure(text=f"Could not open folder: {exc}", text_color=DANGER_RED)
 
     def _open_log_file(self) -> None:
         if LOG_PATH.exists():
@@ -2159,6 +2217,12 @@ class DownloaderWindow(ctk.CTkToplevel):
         self._start_download()
 
     def _start_download(self) -> None:
+        if self._is_downloading:
+            self.status_lbl.configure(
+                text="A download is already in progress. Use '+ Add to Queue' to queue another.",
+                text_color=WARN_AMBER,
+            )
+            return
         url = normalize_url(self.url_var.get())
         if not is_valid_url(url):
             self.status_lbl.configure(text="Please enter a valid video URL.", text_color=DANGER_RED)
@@ -2218,8 +2282,17 @@ class DownloaderWindow(ctk.CTkToplevel):
         if not is_valid_url(url):
             self.status_lbl.configure(text="Enter a valid URL to add to the queue.", text_color=WARN_AMBER)
             return
+        trim_start = self.trim_start_entry.get().strip()
+        trim_end = self.trim_end_entry.get().strip()
+        duration = self._current_video_info.duration_seconds if (self._has_video_info and self._current_video_info) else None
+        try:
+            parse_time_range(trim_start, trim_end, duration_seconds=duration)
+        except ValueError as exc:
+            self.status_lbl.configure(text=str(exc), text_color=DANGER_RED)
+            self.hint_lbl.configure(text="Tip: Use MM:SS or HH:MM:SS format (e.g. 00:15 – 01:30).", text_color=WARN_AMBER)
+            return
         title = self._current_video_info.title if (self._has_video_info and self._current_video_info) else ""
-        self._enqueue_urls([url], title=title)
+        self._enqueue_urls([url], title=title, include_trim=True)
         self.status_lbl.configure(
             text="Added to queue. Manage it in the 'Queue & History' tab.",
             text_color=SUCCESS_GREEN,
@@ -2228,7 +2301,9 @@ class DownloaderWindow(ctk.CTkToplevel):
     def _open_batch_dialog(self) -> None:
         BatchUrlDialog(self, on_submit=self._enqueue_urls)
 
-    def _enqueue_urls(self, urls: list[str], title: str = "") -> None:
+    def _enqueue_urls(self, urls: list[str], title: str = "", include_trim: bool = False) -> None:
+        trim_start = self.trim_start_entry.get().strip() if include_trim else ""
+        trim_end = self.trim_end_entry.get().strip() if include_trim else ""
         tasks = [
             self.manager.create_task(
                 url,
@@ -2239,8 +2314,8 @@ class DownloaderWindow(ctk.CTkToplevel):
                 playlist_mode=bool(self.playlist_var.get()) or is_playlist_url(url),
                 download_subtitles=bool(self.subs_var.get()),
                 subtitle_langs=self.config_data.get("subtitle_langs", "en"),
-                trim_start=self.trim_start_entry.get().strip(),
-                trim_end=self.trim_end_entry.get().strip(),
+                trim_start=trim_start,
+                trim_end=trim_end,
                 filename_template_key=self.config_data.get("filename_template", "title_id"),
                 download_dir=self.config_data["download_dir"],
             )

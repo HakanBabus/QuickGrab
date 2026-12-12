@@ -1,5 +1,7 @@
+import gc
 import socket
 import tempfile
+import threading
 import time
 import tkinter as tk
 import unittest
@@ -7,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 import customtkinter as ctk
+from PIL import Image
 
 import app
 import config
@@ -126,18 +129,104 @@ class TestDownloaderWindowUI(unittest.TestCase):
                 self.root.update()
                 time.sleep(0.02)
 
-        self.assertTrue(self.win._has_video_info)
-        self.assertEqual(self.win.video_title_lbl.cget("text"), "Awesome Demo Video")
-        self.assertIn("YouTube", self.win.platform_badge.cget("text"))
-        self.assertEqual(self.win.download_btn.cget("state"), "normal")
+            self.assertTrue(self.win._has_video_info)
+            self.assertEqual(self.win.video_title_lbl.cget("text"), "Awesome Demo Video")
+            self.assertIn("YouTube", self.win.platform_badge.cget("text"))
+            self.assertEqual(self.win.download_btn.cget("state"), "normal")
 
-        # Smart playlist auto-toggle resets when returning to a single video
-        self.win.set_url("https://www.youtube.com/playlist?list=PL123")
-        self.assertTrue(self.win.playlist_var.get())
-        self.win._clear_url()
-        self.assertFalse(self.win.playlist_var.get())
-        self.assertFalse(self.win._has_video_info)
-        self.assertEqual(self.win.download_btn.cget("state"), "disabled")
+            # Smart playlist auto-toggle resets when returning to a single video
+            self.win.set_url("https://www.youtube.com/playlist?list=PL123")
+            self.assertTrue(self.win.playlist_var.get())
+            self.win._clear_url()
+            self.assertFalse(self.win.playlist_var.get())
+            self.assertFalse(self.win._has_video_info)
+            self.assertEqual(self.win.download_btn.cget("state"), "disabled")
+
+    def test_thumbnail_load_clear_and_reload_does_not_raise_tcl_error(self) -> None:
+        thumb1 = Image.new("RGB", (176, 99), (255, 0, 0))
+        thumb2 = Image.new("RGB", (176, 99), (0, 255, 0))
+        info1 = VideoInfo(
+            title="First Video",
+            uploader="Channel A",
+            duration_text="1:00",
+            duration_seconds=60.0,
+            available_heights=[1080, 720],
+            thumbnail_url="https://example.com/thumb1.jpg",
+        )
+        info2 = VideoInfo(
+            title="Second Video",
+            uploader="Channel B",
+            duration_text="2:00",
+            duration_seconds=120.0,
+            available_heights=[720, 480],
+            thumbnail_url="https://example.com/thumb2.jpg",
+        )
+
+        def _drain_until(predicate, timeout: float = 2.5) -> None:
+            deadline = time.monotonic() + timeout
+            while not predicate() and time.monotonic() < deadline:
+                self.win._drain_callbacks()
+                self.root.update()
+                time.sleep(0.02)
+
+        with (
+            mock.patch.object(ui, "fetch_video_info", side_effect=[info1, info2]),
+            mock.patch.object(ui, "fetch_thumbnail_image", side_effect=[thumb1, thumb2]),
+        ):
+            self.win.set_url("https://www.youtube.com/watch?v=aaaaaaaaaaa")
+            _drain_until(lambda: self.win._has_video_info and self.win._thumb_ctk_image is not None)
+            self.assertTrue(self.win._has_video_info)
+            self.assertFalse(self.win._is_fetching_info)
+            self.assertIsNotNone(self.win._thumb_ctk_image)
+
+            # Force GC and paste a second URL (previously raised TclError: image "pyimageN" doesn't exist)
+            gc.collect()
+            self.win.set_url("https://www.youtube.com/watch?v=bbbbbbbbbbb")
+            _drain_until(lambda: self.win._has_video_info and self.win.video_title_lbl.cget("text") == "Second Video")
+            _drain_until(lambda: self.win._thumb_ctk_image is not None)
+            self.assertFalse(self.win._is_fetching_info)
+            self.assertTrue(self.win._has_video_info)
+            self.assertEqual(self.win.download_btn.cget("state"), "normal")
+
+            # Clearing URL and forcing GC should not leave a dangling Tk image reference
+            self.win._clear_url()
+            gc.collect()
+            self.win.thumb_lbl.configure(text="▶  Preview")
+            self.assertFalse(self.win._is_fetching_info)
+            self.assertIsNone(self.win._thumb_ctk_image)
+
+    def test_start_download_blocks_duplicate_while_active(self) -> None:
+        gate = threading.Event()
+        started = threading.Event()
+
+        def fake_download(**_kwargs):
+            started.set()
+            gate.wait(timeout=3.0)
+            return str(Path(self.dl_dir) / "video.mp4"), "Video"
+
+        self.win.manager._download_fn = fake_download
+        self.win._has_video_info = True
+        self.win._current_video_info = VideoInfo(
+            title="Video",
+            uploader="Ch",
+            duration_text="1:00",
+            duration_seconds=60.0,
+            available_heights=[720],
+        )
+        self.win._suppress_url_trace = True
+        self.win.url_var.set("https://www.youtube.com/watch?v=ccccccccccc")
+        self.win._suppress_url_trace = False
+
+        try:
+            self.win._start_download()
+            self.assertTrue(started.wait(timeout=2.0))
+            self.assertEqual(len(self.win.manager.get_tasks()), 1)
+
+            # Calling _start_download again while active must not spawn a duplicate task
+            self.win._start_download()
+            self.assertEqual(len(self.win.manager.get_tasks()), 1)
+        finally:
+            gate.set()
 
     def test_audio_format_disables_quality_and_subtitles(self) -> None:
         self.win.format_menu.set("Audio (MP3 - 320k)")

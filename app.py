@@ -442,8 +442,12 @@ class QuickGrabApp:
         self.notify("Auto Clipboard Monitor", f"Clipboard monitoring {state_text}.")
 
     def _open_folder(self) -> None:
-        os.makedirs(self.config["download_dir"], exist_ok=True)
-        os.startfile(self.config["download_dir"])
+        try:
+            os.makedirs(self.config["download_dir"], exist_ok=True)
+            os.startfile(self.config["download_dir"])
+        except OSError as exc:
+            _logger.warning("Could not open download folder: %s", exc)
+            self.notify("Folder Error", f"Could not open download folder: {exc}")
 
     def _run_update(self) -> None:
         self.notify("QuickGrab", "Updating yt-dlp...")

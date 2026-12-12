@@ -48,7 +48,7 @@ class DownloadManager:
         self._max_concurrent = max(1, min(3, int(config.get("max_concurrent_downloads", 2))))
 
         self._executor = ThreadPoolExecutor(max_workers=3, thread_name_prefix="qg-dl")
-        self._meta_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="qg-meta")
+        self._meta_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="qg-meta")
 
         if self._queue_path is not None:
             self._tasks = load_queue_file(self._queue_path)
@@ -113,9 +113,13 @@ class DownloadManager:
             return self._auto_queue_running or bool(self._active_ids)
 
     def submit_metadata(self, fn: Callable[..., Any], *args: Any, **kwargs: Any):
-        if self._shutdown:
-            return None
-        return self._meta_executor.submit(fn, *args, **kwargs)
+        with self._lock:
+            if self._shutdown:
+                return None
+            try:
+                return self._meta_executor.submit(fn, *args, **kwargs)
+            except RuntimeError:
+                return None
 
     # ------------------------------------------------------------------
     # Queue Manipulation
@@ -349,7 +353,13 @@ class DownloadManager:
         task.progress_text = "Starting download..."
         task.error_message = ""
         task.error_hint = ""
-        self._executor.submit(self._run_worker, task, cancel_ev)
+        try:
+            self._executor.submit(self._run_worker, task, cancel_ev)
+        except RuntimeError:
+            self._active_ids.discard(task.id)
+            self._cancel_events.pop(task.id, None)
+            task.status = TaskStatus.PENDING
+            task.progress_text = "Queued"
 
     def _run_worker(self, task: DownloadTask, cancel_ev: threading.Event) -> None:
         last_emit_ts = 0.0
